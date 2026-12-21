@@ -1,0 +1,4227 @@
+<!doctype html>
+<!--
+  ============================================================
+  EIGENVALUE & EIGENVECTOR CALCULATOR  (single-file version)
+  This one file contains three parts:
+    1. HTML        - the page layout          (from index.html)
+    2. CSS         - the design               (from style.css)
+    3. JAVASCRIPT  - the math and features    (from app.js)
+  Look for the "PART" banners below to find each one.
+  ============================================================
+-->
+<!--
+  Eigenvalue & Eigenvector Calculator (MATH 111)
+  Three files that must stay in the same folder:
+    index.html  the page layout (this file)
+    style.css   the design
+    app.js      all the math and interactivity (sections are marked with ===)
+  Open index.html in any browser, or run it as a desktop app with Electron (main.js).
+-->
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>Eigenvalue &amp; Eigenvector Calculator</title>
+    <!-- ===== PART 2: CSS (design) - originally style.css ===== -->
+<style>
+/* ===== PART 2: CSS (design) - originally style.css ===== */
+/* Eigenvalue & Eigenvector Calculator: the design (colors, layout, light/dark themes, print). */
+:root {
+  --bg: #f6f7fb;
+  --card: #fff;
+  --tx: #1b1f2a;
+  --mu: #5b6275;
+  --ac: #3b4ed8;
+  --bd: #d9dcea;
+  --hi: #eef1ff;
+  --ok: #0a7a4b;
+  --o: #d9480f;
+  box-sizing: border-box;
+  padding-top: env(safe-area-inset-top, 0px);
+  padding-bottom: env(safe-area-inset-bottom, 0px);
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #0a0e1d;
+    --card: #141a2e;
+    --tx: #e8eaf3;
+    --mu: #a3abc4;
+    --ac: #8c9bff;
+    --bd: #2e3659;
+    --hi: #222a4a;
+    --ok: #4cd39a;
+    --o: #ffa94d;
+    --cardbg: rgba(20, 26, 46, 0.82);
+    --sky:
+      radial-gradient(1100px 620px at 12% -8%, rgba(99, 102, 241, 0.34), transparent 62%),
+      radial-gradient(900px 560px at 92% 4%, rgba(168, 85, 247, 0.26), transparent 60%),
+      radial-gradient(1000px 640px at 55% 112%, rgba(14, 165, 233, 0.2), transparent 62%),
+      radial-gradient(1px 1px at 7% 12%, rgba(255, 255, 255, 0.7), transparent),
+      radial-gradient(1.3px 1.3px at 18% 34%, rgba(255, 255, 255, 0.5), transparent),
+      radial-gradient(1px 1px at 29% 8%, rgba(255, 255, 255, 0.8), transparent),
+      radial-gradient(1px 1px at 41% 22%, rgba(255, 255, 255, 0.45), transparent),
+      radial-gradient(1.4px 1.4px at 53% 6%, rgba(255, 255, 255, 0.7), transparent),
+      radial-gradient(1px 1px at 64% 28%, rgba(255, 255, 255, 0.6), transparent),
+      radial-gradient(1.2px 1.2px at 76% 14%, rgba(255, 255, 255, 0.8), transparent),
+      radial-gradient(1px 1px at 88% 9%, rgba(255, 255, 255, 0.5), transparent),
+      radial-gradient(1.3px 1.3px at 95% 31%, rgba(255, 255, 255, 0.65), transparent),
+      radial-gradient(1px 1px at 11% 58%, rgba(255, 255, 255, 0.5), transparent),
+      radial-gradient(1.2px 1.2px at 24% 73%, rgba(255, 255, 255, 0.7), transparent),
+      radial-gradient(1px 1px at 37% 47%, rgba(255, 255, 255, 0.4), transparent),
+      radial-gradient(1.3px 1.3px at 48% 82%, rgba(255, 255, 255, 0.6), transparent),
+      radial-gradient(1px 1px at 59% 64%, rgba(255, 255, 255, 0.55), transparent),
+      radial-gradient(1.2px 1.2px at 71% 52%, rgba(255, 255, 255, 0.45), transparent),
+      radial-gradient(1px 1px at 83% 77%, rgba(255, 255, 255, 0.7), transparent),
+      radial-gradient(1.3px 1.3px at 92% 61%, rgba(255, 255, 255, 0.5), transparent),
+      radial-gradient(1px 1px at 5% 90%, rgba(255, 255, 255, 0.6), transparent),
+      radial-gradient(1.2px 1.2px at 34% 93%, rgba(255, 255, 255, 0.45), transparent),
+      radial-gradient(1px 1px at 66% 91%, rgba(255, 255, 255, 0.7), transparent),
+      radial-gradient(1px 1px at 14% 84%, rgba(255, 255, 255, 0.35), transparent),
+      radial-gradient(1px 1px at 79% 38%, rgba(255, 255, 255, 0.4), transparent),
+      linear-gradient(180deg, #0b1024 0%, #080b19 100%);
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #0a0e1d;
+  --card: #141a2e;
+  --tx: #e8eaf3;
+  --mu: #a3abc4;
+  --ac: #8c9bff;
+  --bd: #2e3659;
+  --hi: #222a4a;
+  --ok: #4cd39a;
+  --o: #ffa94d;
+  --cardbg: rgba(20, 26, 46, 0.82);
+  --sky:
+    radial-gradient(1100px 620px at 12% -8%, rgba(99, 102, 241, 0.34), transparent 62%),
+    radial-gradient(900px 560px at 92% 4%, rgba(168, 85, 247, 0.26), transparent 60%),
+    radial-gradient(1000px 640px at 55% 112%, rgba(14, 165, 233, 0.2), transparent 62%),
+    radial-gradient(1px 1px at 7% 12%, rgba(255, 255, 255, 0.7), transparent),
+    radial-gradient(1.3px 1.3px at 18% 34%, rgba(255, 255, 255, 0.5), transparent),
+    radial-gradient(1px 1px at 29% 8%, rgba(255, 255, 255, 0.8), transparent),
+    radial-gradient(1px 1px at 41% 22%, rgba(255, 255, 255, 0.45), transparent),
+    radial-gradient(1.4px 1.4px at 53% 6%, rgba(255, 255, 255, 0.7), transparent),
+    radial-gradient(1px 1px at 64% 28%, rgba(255, 255, 255, 0.6), transparent),
+    radial-gradient(1.2px 1.2px at 76% 14%, rgba(255, 255, 255, 0.8), transparent),
+    radial-gradient(1px 1px at 88% 9%, rgba(255, 255, 255, 0.5), transparent),
+    radial-gradient(1.3px 1.3px at 95% 31%, rgba(255, 255, 255, 0.65), transparent),
+    radial-gradient(1px 1px at 11% 58%, rgba(255, 255, 255, 0.5), transparent),
+    radial-gradient(1.2px 1.2px at 24% 73%, rgba(255, 255, 255, 0.7), transparent),
+    radial-gradient(1px 1px at 37% 47%, rgba(255, 255, 255, 0.4), transparent),
+    radial-gradient(1.3px 1.3px at 48% 82%, rgba(255, 255, 255, 0.6), transparent),
+    radial-gradient(1px 1px at 59% 64%, rgba(255, 255, 255, 0.55), transparent),
+    radial-gradient(1.2px 1.2px at 71% 52%, rgba(255, 255, 255, 0.45), transparent),
+    radial-gradient(1px 1px at 83% 77%, rgba(255, 255, 255, 0.7), transparent),
+    radial-gradient(1.3px 1.3px at 92% 61%, rgba(255, 255, 255, 0.5), transparent),
+    radial-gradient(1px 1px at 5% 90%, rgba(255, 255, 255, 0.6), transparent),
+    radial-gradient(1.2px 1.2px at 34% 93%, rgba(255, 255, 255, 0.45), transparent),
+    radial-gradient(1px 1px at 66% 91%, rgba(255, 255, 255, 0.7), transparent),
+    radial-gradient(1px 1px at 14% 84%, rgba(255, 255, 255, 0.35), transparent),
+    radial-gradient(1px 1px at 79% 38%, rgba(255, 255, 255, 0.4), transparent),
+    linear-gradient(180deg, #0b1024 0%, #080b19 100%);
+}
+* {
+  box-sizing: border-box;
+}
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--tx);
+  font:
+    16px/1.55 system-ui,
+    -apple-system,
+    "Segoe UI",
+    Roboto,
+    sans-serif;
+}
+main {
+  max-width: 780px;
+  margin: 0 auto;
+  padding: 20px 14px 60px;
+}
+h1 {
+  font-size: 1.5rem;
+  margin: 0.2em 0;
+}
+p.s {
+  color: var(--mu);
+  margin: 0 0 14px;
+}
+.card {
+  background: var(--cardbg, var(--card));
+  border: 1px solid var(--bd);
+  border-radius: 12px;
+  padding: 16px;
+  margin: 14px 0;
+}
+.card h3 {
+  margin: 0 0 8px;
+  font-size: 1.05rem;
+  color: var(--ac);
+}
+button {
+  font: inherit;
+  border: 1px solid var(--bd);
+  background: var(--card);
+  color: var(--tx);
+  padding: 8px 14px;
+  border-radius: 8px;
+  cursor: pointer;
+}
+button.p {
+  background: var(--ac);
+  color: var(--bg);
+  border-color: var(--ac);
+  font-weight: 600;
+}
+button.on {
+  background: var(--hi);
+  border-color: var(--ac);
+  color: var(--ac);
+}
+.row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+  margin: 8px 0;
+}
+.grid {
+  display: inline-grid;
+  gap: 6px;
+  padding: 6px 12px;
+  border-left: 3px solid var(--tx);
+  border-right: 3px solid var(--tx);
+  border-radius: 6px;
+}
+.grid input {
+  width: 64px;
+  padding: 8px 4px;
+  text-align: center;
+  font: inherit;
+  border: 1px solid var(--bd);
+  border-radius: 6px;
+  background: var(--bg);
+  color: var(--tx);
+}
+table.m {
+  display: inline-table;
+  border-collapse: separate;
+  border-spacing: 10px 2px;
+  border-left: 2px solid var(--tx);
+  border-right: 2px solid var(--tx);
+  border-radius: 4px;
+  margin: 2px 6px;
+  vertical-align: middle;
+}
+table.m td {
+  text-align: center;
+  padding: 1px 4px;
+  white-space: nowrap;
+}
+.sc {
+  overflow-x: auto;
+  padding: 4px 0;
+}
+.eq {
+  margin: 6px 0;
+  overflow-x: auto;
+}
+.res {
+  background: var(--hi);
+  border-radius: 8px;
+  padding: 8px 12px;
+  margin-top: 8px;
+}
+.note {
+  color: var(--mu);
+  font-size: 0.92rem;
+}
+.hd {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+}
+.card summary {
+  cursor: pointer;
+  font-weight: 600;
+  font-size: 1.05rem;
+  color: var(--ac);
+  margin-bottom: 8px;
+}
+.op {
+  background: var(--hi);
+  color: var(--ac);
+  padding: 2px 8px;
+  border-radius: 6px;
+  font-size: 0.92rem;
+  margin-right: 4px;
+  white-space: nowrap;
+  display: inline-block;
+  min-width: 9em;
+  text-align: center;
+}
+td.pv {
+  background: var(--ac);
+  color: var(--bg);
+  border-radius: 4px;
+  font-weight: 700;
+}
+tr.ch td {
+  color: var(--ac);
+}
+tr.ch td.pv {
+  color: var(--bg);
+}
+table.m td {
+  padding: 0 4px;
+  line-height: 1.3;
+}
+#nm,
+#pa,
+#pl,
+#pxv {
+  padding: 7px 10px;
+  border: 1px solid var(--bd);
+  border-radius: 8px;
+  background: var(--bg);
+  color: var(--tx);
+  font: inherit;
+  min-width: 220px;
+}
+.sig {
+  display: none;
+}
+@media print {
+  .sig {
+    display: block;
+    margin-top: 36px;
+    text-align: right;
+  }
+  .sig > div {
+    display: inline-block;
+    min-width: 260px;
+    text-align: center;
+    border-top: 1px solid #000;
+    margin-top: 48px;
+    padding-top: 4px;
+  }
+}
+.err {
+  color: #d33;
+  font-weight: 600;
+}
+@media print {
+  .noprint,
+  .note:last-of-type {
+    display: none;
+  }
+  :root,
+  :root[data-theme],
+  :root:not([data-theme="light"]) {
+    --bg: #fff;
+    --card: #fff;
+    --tx: #000;
+    --mu: #444;
+    --ac: #000;
+    --bd: #aaa;
+    --hi: #f2f2f2;
+    --o: #555;
+  }
+  .card {
+    break-inside: avoid;
+  }
+}
+.ok {
+  color: var(--ok);
+  font-weight: 600;
+}
+.hr {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  position: relative;
+  flex-shrink: 0;
+}
+.mm {
+  display: none;
+  position: absolute;
+  right: 0;
+  top: calc(100% + 8px);
+  background: var(--card);
+  border: 1px solid var(--bd);
+  border-radius: 12px;
+  padding: 8px;
+  min-width: 210px;
+  z-index: 40;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.18);
+}
+.mm.open {
+  display: block;
+}
+.mm button {
+  display: block;
+  width: 100%;
+  text-align: left;
+  border: 0;
+  background: none;
+  padding: 9px 10px;
+  border-radius: 8px;
+}
+.mm button:hover,
+.mm button:focus-visible {
+  background: var(--hi);
+  color: var(--ac);
+}
+.mm .lb {
+  color: var(--mu);
+  font-size: 0.8rem;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  padding: 8px 10px 2px;
+}
+.mm hr {
+  border: 0;
+  border-top: 1px solid var(--bd);
+  margin: 6px 0;
+}
+@media (max-width: 480px) {
+  #mb .t {
+    display: none;
+  }
+}
+.grid.g4 input {
+  width: 56px;
+}
+.grid.g5 input {
+  width: 48px;
+  padding: 8px 2px;
+}
+.grid.g6 input,
+.grid.g7 input {
+  width: 46px;
+  padding: 7px 2px;
+}
+.grid.g8 input,
+.grid.g9 input,
+.grid.g10 input {
+  width: 42px;
+  padding: 6px 1px;
+  font-size: 0.95rem;
+}
+.grid.g8,
+.grid.g9,
+.grid.g10 {
+  gap: 4px;
+}
+.grid input:focus {
+  outline: 2px solid var(--ac);
+  outline-offset: 1px;
+}
+#bc {
+  font: inherit;
+  border: 1px solid var(--bd);
+  background: var(--card);
+  color: var(--tx);
+  padding: 8px 10px;
+  border-radius: 8px;
+  cursor: pointer;
+}
+#bc.on {
+  background: var(--hi);
+  border-color: var(--ac);
+  color: var(--ac);
+}
+.kh {
+  margin: 4px 0 0;
+}
+.pp {
+  margin-top: 6px;
+}
+.pp label {
+  display: block;
+  margin-bottom: 6px;
+}
+#pta {
+  width: 100%;
+  font:
+    15px/1.5 ui-monospace,
+    SFMono-Regular,
+    Consolas,
+    monospace;
+  padding: 8px 10px;
+  border: 1px solid var(--bd);
+  border-radius: 8px;
+  background: var(--bg);
+  color: var(--tx);
+  resize: vertical;
+}
+#pmsg.err {
+  color: #d33;
+}
+#pl {
+  min-width: 90px;
+  width: 96px;
+}
+#pxv {
+  min-width: 200px;
+}
+.card details summary {
+  font-size: 0.95rem;
+  font-weight: 500;
+}
+.card details {
+  margin: 6px 0;
+}
+.viz {
+  margin: 8px 0;
+}
+.vz {
+  display: block;
+  width: 100%;
+  max-width: 440px;
+  margin: 6px auto;
+  background: var(--card);
+  border: 1px solid var(--bd);
+  border-radius: 12px;
+}
+.vr {
+  font-size: 0.92rem;
+  margin-top: 4px;
+}
+.sn button {
+  margin: 2px 6px 2px 0;
+}
+.viz label {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  flex-wrap: wrap;
+}
+.viz input[type="range"] {
+  width: min(60vw, 260px);
+}
+.tb {
+  border-collapse: collapse;
+  font-size: 0.92rem;
+}
+.tb th,
+.tb td {
+  padding: 4px 12px 4px 0;
+  border-bottom: 1px solid var(--bd);
+  text-align: left;
+  vertical-align: top;
+}
+.pow input[type="number"] {
+  width: 80px;
+}
+html.pres body {
+  zoom: 1.45;
+}
+html.pres main {
+  max-width: 1180px;
+}
+html.pres .vz {
+  max-width: 620px;
+}
+@media print {
+  html.pres body {
+    zoom: 1;
+  }
+}
+#out {
+  scroll-margin-top: 10px;
+}
+.grid input.bad {
+  outline: 2px solid #e5484d;
+  outline-offset: 1px;
+}
+.ex {
+  margin-top: 2px;
+}
+body::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background: var(--sky, none);
+}
+html.pres body::before {
+  zoom: calc(1 / 1.45);
+}
+@media print {
+  body::before {
+    display: none;
+  }
+  :root,
+  :root[data-theme],
+  :root:not([data-theme="light"]) {
+    --cardbg: #fff;
+    --sky: none;
+  }
+}
+
+@media screen {
+  .hid { display: none !important; }
+}
+.rvbar { position: sticky; bottom: 8px; z-index: 5; background: var(--card); border: 1px solid var(--ac); border-radius: 10px; padding: 8px 10px; }
+.rvbar[hidden] { display: none !important; }
+.rvbar button:disabled { background: var(--hi); color: var(--mu); border-color: var(--bd); cursor: default; }
+.hi { display: flex; gap: 6px; align-items: stretch; margin: 5px 0; }
+.hi .go { flex: 1; text-align: left; }
+.hi .go small { display: block; color: var(--mu); }
+.ci { padding: 7px 10px; border: 1px solid var(--bd); border-radius: 8px; background: var(--bg); color: var(--tx); font: inherit; width: 100%; max-width: 420px; }
+.ckr { margin: 6px 0 12px; }
+.ckr .res { margin-top: 6px; }
+
+</style>
+  </head>
+  <body>
+    <!-- ===== PART 1: HTML (page layout) - originally index.html ===== -->
+    <main>
+      <div class="hd">
+        <h1>Eigenvalue &amp; Eigenvector Calculator</h1>
+        <div class="hr noprint">
+          <button id="mb" aria-label="Menu" aria-haspopup="true" aria-expanded="false">
+            ☰<span class="t"> Menu</span></button
+          ><button id="th" aria-label="Switch light or dark mode">Dark</button>
+          <div id="mm" class="mm" role="menu">
+            <div class="lb">Study</div>
+            <button id="pm" role="menuitem">Practice mode</button
+            ><button id="pz" role="menuitem">Presentation mode (bigger)</button
+            ><button id="hm" role="menuitem">History</button>
+            <hr />
+            <div class="lb">Lecture examples</div>
+            <button data-ex="4" role="menuitem">Ex 4 — 2×2</button
+            ><button data-ex="5" role="menuitem">Ex 5 — 3×3 repeated</button
+            ><button data-ex="6" role="menuitem">Ex 6 — 4×4</button
+            ><button data-ex="7a" role="menuitem">Ex 7(a) — 3×3 triangular</button
+            ><button data-ex="7b" role="menuitem">Ex 7(b) — 5×5 diagonal</button>
+            <div class="lb">Activity #4</div>
+            <button data-ex="a1" role="menuitem">Activity #4 (1)</button
+            ><button data-ex="a2" role="menuitem">Activity #4 (2)</button
+            ><button data-ex="a3" role="menuitem">Activity #4 (3)</button>
+          </div>
+        </div>
+      </div>
+      <div id="vc">
+        <p class="s">
+          Enter any square matrix from 2×2 up to 10×10 (integers, decimals or fractions like 1/2)
+          and get the full step-by-step solution, following the MATH 111 method.
+        </p>
+        <div class="card noprint">
+          <div class="row">
+            <span>Size:</span><button id="b2" class="on">2×2</button><button id="b3">3×3</button
+            ><button id="b4">4×4</button><button id="b5">5×5</button
+            ><select id="bc" aria-label="Custom size up to 10 by 10">
+              <option value="">Custom…</option>
+              <option value="6">6×6</option>
+              <option value="7">7×7</option>
+              <option value="8">8×8</option>
+              <option value="9">9×9</option>
+              <option value="10">10×10</option>
+            </select>
+          </div>
+          <div class="sc" style="text-align: center"><div id="grid" class="grid"></div></div>
+          <p class="note kh">
+            Arrow keys move between cells. <b>Enter</b> goes to the next cell, and on the last cell
+            it solves. <b>Ctrl+Enter</b> solves from anywhere. You can paste a whole matrix into any
+            cell.
+          </p>
+          <div class="row">
+            <button class="p" id="go">Solve step by step</button
+            ><button id="pt" aria-expanded="false">Paste matrix</button
+            ><button id="cl">Clear</button
+            ><span id="gmsg" class="note" role="status" aria-live="polite"></span>
+          </div>
+          <div id="pp" class="pp" hidden>
+            <label for="pta" class="note"
+              >Paste rows from Excel, Google Sheets, Word or a classmate's message. One row per
+              line, with numbers separated by spaces, tabs or commas. [[1,2],[3,4]] and 1 2; 3 4
+              also work.</label
+            >
+            <textarea
+              id="pta"
+              rows="5"
+              spellcheck="false"
+              placeholder="2  -12&#10;1  -5"
+            ></textarea>
+            <div class="row">
+              <button class="p" id="pu">Use this matrix</button><button id="px">Cancel</button
+              ><span id="pmsg" class="note" role="status"></span>
+            </div>
+          </div>
+        </div>
+        <div id="out"></div>
+        <div class="sig">
+          <div><b id="sn"></b><br />Printed name and signature</div>
+        </div>
+        <p class="note">
+          Rational eigenvalues give exact eigenvectors. Irrational or complex eigenvalues from a
+          quadratic factor are given exactly with square roots and i. Only roots with no simple
+          closed form (for example an irreducible cubic) are shown as decimals.
+        </p>
+      </div>
+      <section id="vp" style="display: none">
+        <div class="row noprint">
+          <button id="pb">← Calculator</button
+          ><b style="font-size: 1.15rem; color: var(--ac)">Practice mode</b>
+        </div>
+        <div id="pcard" class="card noprint"></div>
+        <div id="pout"></div>
+      </section>
+      <section id="vh" style="display: none">
+        <div class="row noprint">
+          <button id="hbk">← Calculator</button
+          ><b style="font-size: 1.15rem; color: var(--ac)">History</b>
+        </div>
+        <div id="hp" class="card noprint"></div>
+      </section>
+    </main>
+    <!-- ===== PART 3: JAVASCRIPT (math and features) - originally app.js ===== -->
+    <script>
+/* ===== PART 3: JAVASCRIPT (math and features) - originally app.js ===== */
+// Eigenvalue & Eigenvector Calculator: all the math and interactivity.
+// Sections are marked with ===. Order: exact fractions, parsing, solver, practice mode,
+// matrix grid, history, reveal step by step, check my work, Word export, Solve button.
+// ==================================================================
+// APP STATE
+// N = matrix size, NAME = name for printing, LAST = copyable answer text
+// ==================================================================
+let N = 2,
+  NAME = "",
+  LAST = "";
+const SK = "eigen-state";
+// Diagonalization (A = P D P^-1) and Powers of A are beyond "eigenvalues and eigenvectors".
+// Hidden for now. Change false to true to bring both cards back.
+const SHOW_DIAG = false;
+// Unit eigenvectors / spectral form and the interactive Picture are also outside the module slides.
+// Hidden for now. Change false to true to bring them back.
+const SHOW_EXTRA = false;
+
+// ==================================================================
+// EXACT FRACTIONS
+// Every number is a fraction {n, d}, so answers are exact (no rounding).
+// ==================================================================
+const gcd = (a, b) => {
+  a = Math.abs(a);
+  b = Math.abs(b);
+  while (b) [a, b] = [b, a % b];
+  return a;
+};
+const F = (n, d = 1) => {
+  if (!Number.isSafeInteger(n) || !Number.isSafeInteger(d)) throw new Error("big");
+  if (d < 0) {
+    n = -n;
+    d = -d;
+  }
+  const g = gcd(n, d) || 1;
+  return { n: n / g, d: d / g };
+};
+const add = (a, b) => F(a.n * b.d + b.n * a.d, a.d * b.d),
+  sub = (a, b) => F(a.n * b.d - b.n * a.d, a.d * b.d),
+  mul = (a, b) => F(a.n * b.n, a.d * b.d),
+  div = (a, b) => F(a.n * b.d, a.d * b.n),
+  neg = (a) => F(-a.n, a.d);
+const z = (a) => a.n === 0,
+  fs = (f) => (f.n < 0 ? "−" : "") + Math.abs(f.n) + (f.d !== 1 ? "/" + f.d : "");
+const lcm = (a, b) => (a / gcd(a, b)) * b;
+
+// ==================================================================
+// READING INPUT AND DISPLAYING MATRICES / POLYNOMIALS
+// ==================================================================
+function parse(s) {
+  s = s.trim().replace("−", "-");
+  if (!s) return null;
+  if (s.includes("/")) {
+    const [p, q] = s.split("/").map(Number);
+    if (
+      !Number.isFinite(p) ||
+      !Number.isFinite(q) ||
+      q === 0 ||
+      !Number.isInteger(p) ||
+      !Number.isInteger(q)
+    )
+      return null;
+    return F(p, q);
+  }
+  const x = Number(s);
+  if (!Number.isFinite(x)) return null;
+  let d = 1;
+  while (!Number.isInteger(Math.round(x * d * 1e6) / 1e6) && d < 1e6) d *= 10;
+  return F(Math.round(x * d), d);
+}
+const mat = (r) =>
+  '<table class="m">' +
+  r.map((x) => "<tr>" + x.map((y) => "<td>" + y + "</td>").join("") + "</tr>").join("") +
+  "</table>";
+const matF = (r) => mat(r.map((x) => x.map(fs)));
+const lm = (a) => (z(a) ? "λ" : a.n > 0 ? "λ − " + fs(a) : "λ + " + fs(neg(a)));
+const sup = (p) => (p > 1 ? "<sup>" + p + "</sup>" : "");
+function polyStr(c) {
+  const n = c.length - 1;
+  let s = "";
+  c.forEach((a, i) => {
+    if (z(a)) return;
+    const p = n - i,
+      neg_ = a.n < 0,
+      m = neg(a).n < 0 ? a : neg(a);
+    const ab = neg_ ? neg(a) : a;
+    let t = ab.n === 1 && ab.d === 1 && p > 0 ? "" : fs(ab);
+    if (p > 0) t += "λ" + sup(p);
+    s += (s === "" ? (neg_ ? "−" : "") : neg_ ? " − " : " + ") + t;
+  });
+  return s || "0";
+}
+
+// ==================================================================
+// ROW REDUCTION (GAUSS-JORDAN) AND NULL SPACE
+// rref() also records every row operation so the steps can be shown.
+// ==================================================================
+function rref(M) {
+  const R = M.map((r) => r.slice()),
+    n = R.length,
+    m = R[0].length,
+    piv = [],
+    log = [];
+  let r = 0;
+  let cc = -1;
+  const snap = (t, ch) => log.push({ t, M: R.map((x) => x.slice()), pr: r, pc: cc, ch });
+  for (let c = 0; c < m && r < n; c++) {
+    cc = c;
+    let p = -1;
+    for (let i = r; i < n; i++)
+      if (!z(R[i][c])) {
+        p = i;
+        break;
+      }
+    if (p < 0) continue;
+    if (p !== r) {
+      [R[r], R[p]] = [R[p], R[r]];
+      snap("R<sub>" + (r + 1) + "</sub> ↔ R<sub>" + (p + 1) + "</sub>", r);
+    }
+    const v = R[r][c];
+    R[r] = R[r].map((x) => div(x, v));
+    if (!(v.n === 1 && v.d === 1))
+      snap(
+        "(" + fs(div(F(1), v)) + ")R<sub>" + (r + 1) + "</sub> → R<sub>" + (r + 1) + "</sub>",
+        r,
+      );
+    for (let i = 0; i < n; i++)
+      if (i !== r && !z(R[i][c])) {
+        const f = R[i][c];
+        R[i] = R[i].map((x, j) => sub(x, mul(f, R[r][j])));
+        snap(
+          "R<sub>" +
+            (i + 1) +
+            "</sub> " +
+            (f.n > 0 ? "−" : "+") +
+            " " +
+            (Math.abs(f.n) === 1 && f.d === 1 ? "" : fs(F(Math.abs(f.n), f.d))) +
+            "R<sub>" +
+            (r + 1) +
+            "</sub> → R<sub>" +
+            (i + 1) +
+            "</sub>",
+          i,
+        );
+      }
+    piv.push(c);
+    r++;
+  }
+  return { R, piv, log };
+}
+function nullBasis(R, piv, n) {
+  const out = [];
+  for (let f = 0; f < n; f++) {
+    if (piv.includes(f)) continue;
+    const v = Array(n)
+      .fill(0)
+      .map(() => F(0));
+    v[f] = F(1);
+    piv.forEach((pc, i) => (v[pc] = neg(R[i][f])));
+    let L = 1;
+    v.forEach((x) => (L = lcm(L, x.d)));
+    out.push(v.map((x) => mul(x, F(L))));
+  }
+  return out;
+}
+
+// ==================================================================
+// FINDING ROOTS OF THE CHARACTERISTIC POLYNOMIAL
+// ratRoots(): exact rational roots (Rational Root Theorem)
+// dk(): numeric roots (Durand-Kerner) for whatever is left over
+// ==================================================================
+const divs = (n) => {
+  const r = [];
+  for (let i = 1; i * i <= n; i++)
+    if (n % i === 0) {
+      r.push(i);
+      if (i * i !== n) r.push(n / i);
+    }
+  return r;
+};
+const ev = (p, r) => p.reduce((s, c) => add(mul(s, r), c), F(0));
+const isRoot = (p, r) => {
+  try {
+    return z(ev(p, r));
+  } catch (e) {
+    return false;
+  }
+};
+function ratRoots(p) {
+  const roots = [];
+  p = p.slice();
+  while (p.length > 1) {
+    if (z(p[p.length - 1])) {
+      roots.push(F(0));
+      p.pop();
+      continue;
+    }
+    let L = 1;
+    p.forEach((x) => (L = lcm(L, x.d)));
+    const ip = p.map((x) => Math.abs(mul(x, F(L)).n));
+    const a0 = ip[ip.length - 1],
+      an = ip[0];
+    let found = null;
+    const bnd =
+      1 + Math.max(...p.slice(1).map((x) => Math.abs(x.n / x.d))) / Math.abs(p[0].n / p[0].d);
+    outer: for (const q of divs(an))
+      for (const pn of divs(a0))
+        for (const sg of [1, -1]) {
+          const r = F(sg * pn, q);
+          if (Math.abs(r.n / r.d) > bnd) continue;
+          if (isRoot(p, r)) {
+            found = r;
+            break outer;
+          }
+        }
+    if (!found) break;
+    roots.push(found);
+    const q = [];
+    let acc = F(0);
+    for (let i = 0; i < p.length - 1; i++) {
+      acc = add(mul(acc, found), p[i]);
+      q.push(acc);
+    }
+    p = q;
+  }
+  return { roots, rest: p };
+}
+function dk(c) {
+  const n = c.length - 1,
+    a = c.map((x) => x / c[0]);
+  const m = (x, y) => [x[0] * y[0] - x[1] * y[1], x[0] * y[1] + x[1] * y[0]],
+    d = (x, y) => {
+      const t = y[0] ** 2 + y[1] ** 2;
+      return [(x[0] * y[0] + x[1] * y[1]) / t, (x[1] * y[0] - x[0] * y[1]) / t];
+    };
+  const R = 1 + Math.max(...a.slice(1).map(Math.abs));
+  let zs = [];
+  for (let k = 0; k < n; k++) {
+    const g = (2 * Math.PI * k) / n + 0.4;
+    zs.push([R * 0.7 * Math.cos(g), R * 0.7 * Math.sin(g)]);
+  }
+  for (let it = 0; it < 800; it++)
+    for (let i = 0; i < n; i++) {
+      let p = [a[0], 0];
+      for (let k = 1; k <= n; k++) {
+        p = m(p, zs[i]);
+        p[0] += a[k];
+      }
+      let q = [1, 0];
+      for (let j = 0; j < n; j++)
+        if (j !== i) q = m(q, [zs[i][0] - zs[j][0], zs[i][1] - zs[j][1]]);
+      const s = d(p, q);
+      zs[i] = [zs[i][0] - s[0], zs[i][1] - s[1]];
+    }
+  return zs;
+}
+
+// ==================================================================
+// NUMBER FORMATTING, ROW-OPERATION TABLES, CHECKS
+// ==================================================================
+const fmt = (x) => {
+  const v = Math.abs(x) < 1e-9 ? 0 : x;
+  return (Math.round(v * 10000) / 10000).toString().replace("-", "−");
+};
+const cx = ([a, b]) =>
+  Math.abs(b) < 1e-7 ? fmt(a) : fmt(a) + (b < 0 ? " − " : " + ") + fmt(Math.abs(b)) + "i";
+function det2(a, b, c, d) {
+  return sub(mul(a, d), mul(b, c));
+}
+const matH = (M, s) =>
+  '<table class="m">' +
+  M.map(
+    (r, i) =>
+      "<tr" +
+      (i === s.ch ? ' class="ch"' : "") +
+      ">" +
+      r
+        .map(
+          (x, j) =>
+            "<td" + (i === s.pr && j === s.pc ? ' class="pv"' : "") + ">" + fs(x) + "</td>",
+        )
+        .join("") +
+      "</tr>",
+  ).join("") +
+  "</table>";
+const verify = (A, l, B) =>
+  B.length
+    ? "<p><b>Check</b> (A<b>x</b> = λ<b>x</b>):</p>" +
+      B.map((v) => {
+        const Av = A.map((r) => r.reduce((s, x, j) => add(s, mul(x, v[j])), F(0)));
+        const lv = v.map((x) => mul(l, x));
+        const ok = Av.every((x, i) => x.n === lv[i].n && x.d === lv[i].d);
+        return (
+          '<div class="sc">' +
+          matF(A) +
+          matF(v.map((x) => [x])) +
+          " = " +
+          matF(Av.map((x) => [x])) +
+          " = (" +
+          fs(l) +
+          ")" +
+          matF(v.map((x) => [x])) +
+          (ok ? ' <span class="ok">✓</span>' : ' <span class="err">✗</span>') +
+          "</div>"
+        );
+      }).join("")
+    : "";
+
+// ==================================================================
+// COMPLEX NUMBERS AND DETERMINANTS
+// detF(): exact determinant (Bareiss elimination), fast up to 10x10
+// ==================================================================
+const cm = (x, y) => [x[0] * y[0] - x[1] * y[1], x[0] * y[1] + x[1] * y[0]],
+  cs = (x, y) => [x[0] - y[0], x[1] - y[1]],
+  cdv = (x, y) => {
+    const t = y[0] ** 2 + y[1] ** 2;
+    return [(x[0] * y[0] + x[1] * y[1]) / t, (x[1] * y[0] - x[0] * y[1]) / t];
+  },
+  cn = (x) => Math.hypot(x[0], x[1]);
+function detF(M) {
+  const n = M.length;
+  if (n === 1) return M[0][0];
+  if (n === 2) return det2(M[0][0], M[0][1], M[1][0], M[1][1]);
+  // Exact fraction-free elimination (Bareiss) in BigInt: fast for any size, no rounding.
+  const bg = (a, b) => {
+    a = a < 0n ? -a : a;
+    b = b < 0n ? -b : b;
+    while (b) {
+      [a, b] = [b, a % b];
+    }
+    return a;
+  };
+  let den = 1n;
+  const R = M.map((r) => {
+    let L = 1n;
+    r.forEach((x) => {
+      const d = BigInt(x.d);
+      L = (L / bg(L, d)) * d;
+    });
+    den *= L;
+    return r.map((x) => BigInt(x.n) * (L / BigInt(x.d)));
+  });
+  let sgn = 1n,
+    prev = 1n;
+  for (let k = 0; k < n - 1; k++) {
+    if (R[k][k] === 0n) {
+      let p = -1;
+      for (let i = k + 1; i < n; i++)
+        if (R[i][k] !== 0n) {
+          p = i;
+          break;
+        }
+      if (p < 0) return F(0);
+      [R[k], R[p]] = [R[p], R[k]];
+      sgn = -sgn;
+    }
+    for (let i = k + 1; i < n; i++) {
+      for (let j = k + 1; j < n; j++)
+        R[i][j] = (R[i][j] * R[k][k] - R[i][k] * R[k][j]) / prev;
+      R[i][k] = 0n;
+    }
+    prev = R[k][k];
+  }
+  let num = sgn * R[n - 1][n - 1];
+  const g = bg(num, den) || 1n;
+  num /= g;
+  den /= g;
+  const nn = Number(num),
+    dd = Number(den);
+  if (!Number.isSafeInteger(nn) || !Number.isSafeInteger(dd)) throw new Error("big");
+  return F(nn, dd);
+}
+
+// ==================================================================
+// NUMERIC EIGENVECTORS (for decimal / complex eigenvalues)
+// ==================================================================
+const grpRoots = (rs) => {
+  const o = [];
+  rs.slice()
+    .sort((a, b) => a[0] - b[0] || a[1] - b[1])
+    .forEach((r) => {
+      const g = o.find((g) => cn(cs(g.r, r)) < 1e-4 * (1 + cn(r)));
+      if (g) {
+        g.r = [(g.r[0] * g.k + r[0]) / (g.k + 1), (g.r[1] * g.k + r[1]) / (g.k + 1)];
+        g.k++;
+      } else o.push({ r, k: 1 });
+    });
+  return o;
+};
+const rtxt = (g) =>
+  "\u03bb \u2248 " + cx(g.r) + (g.k > 1 ? " (multiplicity " + g.k + ")" : "");
+function nullNum(A, l) {
+  const n = A.length,
+    M0 = A.map((r, i) =>
+      r.map((x, j) => {
+        const v = x.n / x.d;
+        return i === j ? [l[0] - v, l[1]] : [-v, 0];
+      }),
+    ),
+    M = M0.map((r) => r.map((x) => x.slice()));
+  const tol = 1e-4 * Math.max(1, ...M0.flat().map(cn)),
+    cols = [...Array(n).keys()];
+  let r = 0;
+  for (; r < n; r++) {
+    let bi = r,
+      bj = r,
+      bv = -1;
+    for (let i = r; i < n; i++)
+      for (let j = r; j < n; j++) {
+        const m = cn(M[i][j]);
+        if (m > bv) {
+          bv = m;
+          bi = i;
+          bj = j;
+        }
+      }
+    if (bv < tol) break;
+    [M[r], M[bi]] = [M[bi], M[r]];
+    for (const row of M) {
+      [row[r], row[bj]] = [row[bj], row[r]];
+    }
+    [cols[r], cols[bj]] = [cols[bj], cols[r]];
+    for (let i = r + 1; i < n; i++) {
+      const f = cdv(M[i][r], M[r][r]);
+      for (let k = r; k < n; k++) {
+        const u = cm(f, M[r][k]);
+        M[i][k] = [M[i][k][0] - u[0], M[i][k][1] - u[1]];
+      }
+    }
+  }
+  if (r === n) r = n - 1;
+  const vs = [];
+  for (let f = r; f < n; f++) {
+    const x = Array(n)
+      .fill(0)
+      .map(() => [0, 0]);
+    x[f] = [1, 0];
+    for (let i = r - 1; i >= 0; i--) {
+      let t = [0, 0];
+      for (let k = i + 1; k < n; k++) {
+        const u = cm(M[i][k], x[k]);
+        t = [t[0] + u[0], t[1] + u[1]];
+      }
+      x[i] = cdv([-t[0], -t[1]], M[i][i]);
+    }
+    const v = Array(n);
+    cols.forEach((c, k) => (v[c] = x[k]));
+    vs.push(v);
+  }
+  if (vs.length === 1) {
+    const v = vs[0];
+    let k = 0;
+    v.forEach((x, i) => {
+      if (cn(x) > cn(v[k]) + 1e-12) k = i;
+    });
+    const d = v[k];
+    vs[0] = v.map((x) => cdv(x, d));
+  }
+  const out = vs.map((v) =>
+    v.map((x) => [Math.abs(x[0]) < 1e-9 ? 0 : x[0], Math.abs(x[1]) < 1e-9 ? 0 : x[1]]),
+  );
+  const res = Math.max(
+    ...out.map((v) =>
+      Math.max(
+        ...M0.map((row) =>
+          cn(
+            row.reduce(
+              (t, x, j) => {
+                const u = cm(x, v[j]);
+                return [t[0] + u[0], t[1] + u[1]];
+              },
+              [0, 0],
+            ),
+          ),
+        ),
+      ),
+    ),
+  );
+  return { vs: out, res };
+}
+const vecsHTML = (vs) =>
+  vs
+    .map(
+      (v, i) =>
+        (vs.length > 1 ? "<i>t<sub>" + (i + 1) + "</sub></i>" : "<i>t</i>") +
+        " " +
+        mat(v.map((x) => [cx(x)])),
+    )
+    .join(" + ");
+const rowOps = (log, n) => {
+  if (!log.length) return '<p class="note">Already in reduced row echelon form.</p>';
+  const h = log
+    .map(
+      (s) =>
+        '<div class="sc">\u2192 <span class="op">' +
+        s.t +
+        "</span> " +
+        matH(s.M, s) +
+        "</div>",
+    )
+    .join("");
+  return n >= 4
+    ? '<details><summary class="note">Show the ' +
+        log.length +
+        " row operations</summary>" +
+        h +
+        "</details>"
+    : h;
+};
+
+// ==================================================================
+// EXACT SQUARE ROOTS AND i (a + b*sqrt(m) arithmetic)
+// Used for eigenvalues like 1 + sqrt(2) or 3 - 2i.
+// ==================================================================
+const sqfree = (D) => {
+  const a = Math.abs(D);
+  let k = 1,
+    m = a;
+  for (let f = Math.floor(Math.sqrt(a)); f > 1; f--) {
+    if (a % (f * f) === 0) {
+      k = f;
+      m = a / (f * f);
+      break;
+    }
+  }
+  return { k, m: D < 0 ? -m : m };
+};
+const mkK = (m) => {
+  const M = F(m);
+  return {
+    c: (f) => ({ a: f, b: F(0) }),
+    z: (x) => z(x.a) && z(x.b),
+    add: (x, y) => ({ a: add(x.a, y.a), b: add(x.b, y.b) }),
+    sub: (x, y) => ({ a: sub(x.a, y.a), b: sub(x.b, y.b) }),
+    mul: (x, y) => ({
+      a: add(mul(x.a, y.a), mul(M, mul(x.b, y.b))),
+      b: add(mul(x.a, y.b), mul(x.b, y.a)),
+    }),
+    inv: (x) => {
+      const nr = sub(mul(x.a, x.a), mul(M, mul(x.b, x.b)));
+      return { a: div(x.a, nr), b: neg(div(x.b, nr)) };
+    },
+    eq: (x, y) => z(sub(x.a, y.a)) && z(sub(x.b, y.b)),
+  };
+};
+function nullK(Mx, K, n) {
+  const R = Mx.map((r) => r.slice()),
+    piv = [];
+  let row = 0;
+  for (let col = 0; col < n && row < n; col++) {
+    let pr = -1;
+    for (let i = row; i < n; i++)
+      if (!K.z(R[i][col])) {
+        pr = i;
+        break;
+      }
+    if (pr < 0) continue;
+    [R[row], R[pr]] = [R[pr], R[row]];
+    const iv = K.inv(R[row][col]);
+    R[row] = R[row].map((x) => K.mul(x, iv));
+    for (let i = 0; i < n; i++)
+      if (i !== row && !K.z(R[i][col])) {
+        const f = R[i][col];
+        R[i] = R[i].map((x, j) => K.sub(x, K.mul(f, R[row][j])));
+      }
+    piv.push(col);
+    row++;
+  }
+  return [...Array(n).keys()]
+    .filter((j) => !piv.includes(j))
+    .map((f) => {
+      const v = Array(n)
+        .fill(0)
+        .map(() => K.c(F(0)));
+      v[f] = K.c(F(1));
+      piv.forEach((pc, i) => {
+        v[pc] = K.sub(K.c(F(0)), R[i][f]);
+      });
+      return v;
+    });
+}
+function fmtK(x, m) {
+  const L = lcm(x.a.d, x.b.d),
+    an = x.a.n * (L / x.a.d),
+    bn = x.b.n * (L / x.b.d),
+    sym = m > 0 ? "\u221a" + m : m === -1 ? "i" : "i\u221a" + -m,
+    ab = Math.abs(bn);
+  let t = "";
+  if (an !== 0) t = (an < 0 ? "\u2212" : "") + Math.abs(an);
+  if (bn !== 0)
+    t +=
+      (t ? (bn < 0 ? " \u2212 " : " + ") : bn < 0 ? "\u2212" : "") +
+      (ab === 1 ? "" : ab) +
+      sym;
+  if (!t) t = "0";
+  if (L === 1) return t;
+  return (an !== 0 && bn !== 0 ? "(" + t + ")" : t) + "/" + L;
+}
+const kc = (x, m, sg = 1) => {
+  const a = x.a.n / x.a.d,
+    b = (sg * x.b.n) / x.b.d;
+  return m > 0 ? [a + b * Math.sqrt(m), 0] : [a, b * Math.sqrt(-m)];
+};
+function extractQuads(rest) {
+  const out = [];
+  let r = rest;
+  if (r.some((x) => x.d !== 1)) return { quads: out, rest: r };
+  while (r.length >= 3) {
+    const rt = dk(r.map((x) => x.n)),
+      nn = r.length - 1;
+    let hit = null;
+    outer: for (let i = 0; i < rt.length; i++)
+      for (let j = i + 1; j < rt.length; j++) {
+        const sr = [rt[i][0] + rt[j][0], rt[i][1] + rt[j][1]],
+          pr = cm(rt[i], rt[j]);
+        if (Math.abs(sr[1]) > 1e-3 || Math.abs(pr[1]) > 1e-3) continue;
+        const s = Math.round(sr[0]),
+          p = Math.round(pr[0]);
+        if (Math.abs(sr[0] - s) > 1e-3 || Math.abs(pr[0] - p) > 1e-3) continue;
+        const D = s * s - 4 * p;
+        if (D >= 0 && Number.isInteger(Math.sqrt(D))) continue;
+        const w = r.map((x) => x.n),
+          q = [];
+        for (let k = 0; k <= nn - 2; k++) {
+          q.push(w[k]);
+          w[k + 1] += s * w[k];
+          w[k + 2] -= p * w[k];
+        }
+        if (w[nn - 1] !== 0 || w[nn] !== 0) continue;
+        hit = { s, p, q };
+        break outer;
+      }
+    if (!hit) break;
+    const ex = out.find((o) => o.s === hit.s && o.p === hit.p);
+    ex ? ex.k++ : out.push({ s: hit.s, p: hit.p, k: 1 });
+    r = hit.q.map((x) => F(x));
+  }
+  return { quads: out, rest: r };
+}
+
+// ==================================================================
+// COMPLEX MATRIX HELPERS AND EXPRESSION PARSER
+// evalExpr() reads answers like "1+sqrt(2)" in practice mode.
+// ==================================================================
+const cmm = (X, Y) =>
+  X.map((r) =>
+    Y[0].map((_, j) =>
+      r.reduce(
+        (t, x, k) => {
+          const u = cm(x, Y[k][j]);
+          return [t[0] + u[0], t[1] + u[1]];
+        },
+        [0, 0],
+      ),
+    ),
+  );
+function cinv(M) {
+  const n = M.length,
+    a = M.map((r, i) => r.concat(r.map((_, j) => (i === j ? [1, 0] : [0, 0]))));
+  for (let c = 0; c < n; c++) {
+    let p = c;
+    for (let i = c + 1; i < n; i++) if (cn(a[i][c]) > cn(a[p][c])) p = i;
+    if (cn(a[p][c]) < 1e-12) return null;
+    [a[c], a[p]] = [a[p], a[c]];
+    const iv = a[c][c];
+    a[c] = a[c].map((x) => cdv(x, iv));
+    for (let i = 0; i < n; i++)
+      if (i !== c) {
+        const f = a[i][c];
+        a[i] = a[i].map((x, j) => {
+          const u = cm(f, a[c][j]);
+          return [x[0] - u[0], x[1] - u[1]];
+        });
+      }
+  }
+  return a.map((r) => r.slice(n));
+}
+const csq = (z) => {
+  const r = Math.hypot(z[0], z[1]),
+    re = Math.sqrt((r + z[0]) / 2),
+    im = Math.sqrt(Math.max(0, (r - z[0]) / 2));
+  return [re, z[1] < 0 ? -im : im];
+};
+function evalExpr(src) {
+  const S = src
+      .replace(/\u2212/g, "-")
+      .replace(/[\u00d7\u00b7]/g, "*")
+      .replace(/\+\/-/g, "\u00b1"),
+    tk = [];
+  let i = 0;
+  while (i < S.length) {
+    const ch = S[i];
+    if (/\s/.test(ch)) {
+      i++;
+      continue;
+    }
+    if (/[\d.]/.test(ch)) {
+      let j = i;
+      while (j < S.length && /[\d.]/.test(S[j])) j++;
+      const v = parseFloat(S.slice(i, j));
+      if (!isFinite(v)) return null;
+      tk.push({ t: "n", v });
+      i = j;
+      continue;
+    }
+    if (S.startsWith("sqrt", i)) {
+      tk.push({ t: "s" });
+      i += 4;
+      continue;
+    }
+    if (ch === "\u221a") {
+      tk.push({ t: "s" });
+      i++;
+      continue;
+    }
+    if (ch === "i") {
+      tk.push({ t: "i" });
+      i++;
+      continue;
+    }
+    if ("+-*/()\u00b1".includes(ch)) {
+      tk.push({ t: ch });
+      i++;
+      continue;
+    }
+    return null;
+  }
+  let p = 0;
+  const peek = () => tk[p] && tk[p].t,
+    prod = (L, R, f) => {
+      const o = [];
+      for (const x of L)
+        for (const y of R) {
+          const r = f(x, y);
+          if (!r) return null;
+          o.push(r);
+        }
+      return o;
+    };
+  function expr() {
+    let L = term();
+    if (!L) return null;
+    while (["+", "-", "\u00b1"].includes(peek())) {
+      const op = tk[p++].t,
+        R = term();
+      if (!R) return null;
+      if (op === "\u00b1") {
+        L = prod(L, R, (x, y) => [x[0] + y[0], x[1] + y[1]]).concat(
+          prod(L, R, (x, y) => [x[0] - y[0], x[1] - y[1]]),
+        );
+      } else
+        L = prod(L, R, (x, y) =>
+          op === "+" ? [x[0] + y[0], x[1] + y[1]] : [x[0] - y[0], x[1] - y[1]],
+        );
+      if (L.length > 16) return null;
+    }
+    return L;
+  }
+  function term() {
+    let L = unary();
+    if (!L) return null;
+    for (;;) {
+      const k = peek();
+      let op = null;
+      if (k === "*" || k === "/") {
+        op = k;
+        p++;
+      } else if (k === "n" || k === "i" || k === "s" || k === "(") op = "*";
+      else break;
+      const R = unary();
+      if (!R) return null;
+      L = prod(L, R, (x, y) =>
+        op === "*" ? cm(x, y) : Math.hypot(y[0], y[1]) < 1e-12 ? null : cdv(x, y),
+      );
+      if (!L) return null;
+    }
+    return L;
+  }
+  function unary() {
+    if (peek() === "-") {
+      p++;
+      const u = unary();
+      return u && u.map((x) => [-x[0], -x[1]]);
+    }
+    if (peek() === "+") {
+      p++;
+      return unary();
+    }
+    return atom();
+  }
+  function atom() {
+    const k = peek();
+    if (k === "n") return [[tk[p++].v, 0]];
+    if (k === "i") {
+      p++;
+      return [[0, 1]];
+    }
+    if (k === "(") {
+      p++;
+      const e = expr();
+      if (!e || peek() !== ")") return null;
+      p++;
+      return e;
+    }
+    if (k === "s") {
+      p++;
+      const a = atom();
+      return a && a.map(csq);
+    }
+    return null;
+  }
+  const res = expr();
+  return res && p === tk.length ? res : null;
+}
+
+// ==================================================================
+// PICTURE: WHAT A 2x2 MATRIX DOES TO DIRECTIONS
+// ==================================================================
+const vizHTML = (A) =>
+  '<p>Each arrow <b>x</b> is sent to <b>Ax</b>. The dashed circle holds every direction of length 1, and the shaded shape is what A turns that circle into. When <b>Ax</b> lies on the same line as <b>x</b>, that line is an <b>eigenvector direction</b> and A only stretches (or flips) it by \u03bb. Drag the slider, or jump straight to an eigenvector.</p><div class="viz" data-a=\'' +
+  JSON.stringify(A.map((r) => r.map((x) => x.n / x.d))) +
+  '\'><svg class="vz" viewBox="-100 -100 200 200" role="img" aria-label="Diagram of how the matrix acts on directions"></svg><div class="row noprint"><label>Direction of x <input class="vs" type="range" min="0" max="360" step="0.5" value="35"></label></div><div class="sn noprint"></div><div class="vr"></div></div>';
+function initViz(root) {
+  initPow(root);
+  root.querySelectorAll(".viz").forEach((v) => {
+    if (v.dataset.on) return;
+    v.dataset.on = "1";
+    const A = JSON.parse(v.dataset.a),
+      svg = v.querySelector("svg"),
+      sl = v.querySelector(".vs"),
+      sn = v.querySelector(".sn"),
+      rd = v.querySelector(".vr"),
+      NS = "http://www.w3.org/2000/svg";
+    const ap = (x, y) => [A[0][0] * x + A[0][1] * y, A[1][0] * x + A[1][1] * y],
+      a = A[0][0],
+      b = A[0][1],
+      c = A[1][0],
+      d = A[1][1],
+      tr = a + d,
+      disc = (tr * tr) / 4 - (a * d - b * c);
+    const scalar = Math.abs(b) < 1e-12 && Math.abs(c) < 1e-12 && Math.abs(a - d) < 1e-12,
+      lines = [];
+    if (!scalar && disc >= -1e-12) {
+      const sq = Math.sqrt(Math.max(disc, 0));
+      (sq < 1e-9 ? [tr / 2] : [tr / 2 + sq, tr / 2 - sq]).forEach((l) => {
+        const r1 = [a - l, b],
+          r2 = [c, d - l],
+          r = Math.hypot(r1[0], r1[1]) >= Math.hypot(r2[0], r2[1]) ? r1 : r2,
+          nn = Math.hypot(r[0], r[1]);
+        lines.push({ l, x: -r[1] / nn, y: r[0] / nn });
+      });
+    }
+    let mx = 1;
+    for (let k = 0; k < 360; k++) {
+      const t = (k * Math.PI) / 180,
+        p = ap(Math.cos(t), Math.sin(t));
+      mx = Math.max(mx, Math.hypot(p[0], p[1]));
+    }
+    const R = mx * 1.15,
+      S = 88 / R,
+      X = (u) => +(u * S).toFixed(2),
+      Y = (u) => +(-u * S).toFixed(2),
+      f = (q) => (+q.toFixed(3)).toString().replace("-", "\u2212");
+    const E = (tag, at, par) => {
+      const e = document.createElementNS(NS, tag);
+      for (const k in at) {
+        if (k === "stroke" || k === "fill") e.style[k] = at[k];
+        else e.setAttribute(k, at[k]);
+      }
+      if (tag === "text") e.style.stroke = "var(--card)";
+      (par || svg).appendChild(e);
+      return e;
+    };
+    E("line", { x1: -94, y1: 0, x2: 94, y2: 0, stroke: "var(--bd)", "stroke-width": 0.8 });
+    E("line", { x1: 0, y1: -94, x2: 0, y2: 94, stroke: "var(--bd)", "stroke-width": 0.8 });
+    E("circle", {
+      cx: 0,
+      cy: 0,
+      r: X(1),
+      fill: "none",
+      stroke: "var(--mu)",
+      "stroke-dasharray": "3 3",
+      "stroke-width": 0.8,
+    });
+    let dd = "";
+    for (let k = 0; k <= 120; k++) {
+      const t = (k * Math.PI) / 60,
+        p = ap(Math.cos(t), Math.sin(t));
+      dd += (k ? "L" : "M") + X(p[0]) + " " + Y(p[1]);
+    }
+    E("path", {
+      d: dd + "Z",
+      fill: "var(--hi)",
+      stroke: "var(--ac)",
+      "stroke-width": 1,
+      "fill-opacity": 0.7,
+    });
+    const cl = ["var(--ok)", "var(--o)"];
+    lines.forEach((L, i) => {
+      E("line", {
+        x1: X(-L.x * R),
+        y1: Y(-L.y * R),
+        x2: X(L.x * R),
+        y2: Y(L.y * R),
+        stroke: cl[i % 2],
+        "stroke-width": 1.4,
+        "stroke-dasharray": "5 3",
+      });
+      const t = E("text", {
+        x: X(L.x * R * 0.9),
+        y: Y(L.y * R * 0.9) - 4,
+        "text-anchor": "middle",
+        "font-size": 6.5,
+        fill: cl[i % 2],
+        "font-weight": 700,
+        "paint-order": "stroke",
+        "stroke-width": 3,
+        "stroke-linejoin": "round",
+      });
+      t.textContent = "\u03bb = " + f(L.l);
+    });
+    const g = E("g", {});
+    const arrow = (p, col, lab) => {
+      if (Math.hypot(p[0], p[1]) < 1e-9) return;
+      const tx = X(p[0]),
+        ty = Y(p[1]),
+        an = Math.atan2(ty, tx),
+        h = 5;
+      E("line", { x1: 0, y1: 0, x2: tx, y2: ty, stroke: col, "stroke-width": 2 }, g);
+      E(
+        "polygon",
+        {
+          points: [
+            [tx, ty],
+            [tx - h * Math.cos(an - 0.4), ty - h * Math.sin(an - 0.4)],
+            [tx - h * Math.cos(an + 0.4), ty - h * Math.sin(an + 0.4)],
+          ]
+            .map((q) => q.map((z) => +z.toFixed(2)).join(","))
+            .join(" "),
+          fill: col,
+        },
+        g,
+      );
+      const t = E(
+        "text",
+        {
+          x: tx + (tx >= 0 ? 3 : -3),
+          y: ty + (ty >= 0 ? 9 : -3),
+          "text-anchor": tx >= 0 ? "start" : "end",
+          "font-size": 7,
+          fill: col,
+          "font-weight": 700,
+          "paint-order": "stroke",
+          "stroke-width": 3,
+          "stroke-linejoin": "round",
+        },
+        g,
+      );
+      t.textContent = lab;
+    };
+    const upd = () => {
+      const t = (sl.value * Math.PI) / 180,
+        x = [Math.cos(t), Math.sin(t)],
+        y = ap(x[0], x[1]);
+      g.textContent = "";
+      arrow(x, "var(--ac)", "x");
+      arrow(y, "var(--o)", "Ax");
+      const ny = Math.hypot(y[0], y[1]),
+        cr = Math.abs(x[0] * y[1] - x[1] * y[0]) / (ny || 1),
+        dot = x[0] * y[0] + x[1] * y[1];
+      let m;
+      if (ny < 1e-9) m = "<b>Ax</b> = 0, so this x is an eigenvector for \u03bb = 0.";
+      else if (cr < 0.02)
+        m =
+          '<span class="ok">Ax is on the same line as x \u2713</span> \u2014 this x is an eigenvector, and A<b>x</b> = \u03bb<b>x</b> with \u03bb \u2248 ' +
+          f(dot) +
+          ".";
+      else
+        m =
+          "Ax points in a different direction (about " +
+          Math.round((Math.abs(Math.atan2(x[0] * y[1] - x[1] * y[0], dot)) * 180) / Math.PI) +
+          "\u00b0 away from x), so this x is not an eigenvector.";
+      rd.innerHTML =
+        "<b>x</b> = (" +
+        f(x[0]) +
+        ", " +
+        f(x[1]) +
+        ") &nbsp; <b>Ax</b> = (" +
+        f(y[0]) +
+        ", " +
+        f(y[1]) +
+        ")<br>" +
+        m;
+    };
+    lines.forEach((L) => {
+      const bt = document.createElement("button");
+      bt.type = "button";
+      bt.textContent = "Jump to \u03bb = " + f(L.l);
+      bt.onclick = () => {
+        let an = (Math.atan2(L.y, L.x) * 180) / Math.PI;
+        if (an < 0) an += 360;
+        sl.value = an;
+        upd();
+      };
+      sn.appendChild(bt);
+    });
+    if (scalar)
+      sn.textContent =
+        "A is a multiple of the identity, so every direction is an eigenvector.";
+    else if (!lines.length)
+      sn.textContent =
+        "No real eigenvector lines: the eigenvalues are complex, so A turns every direction.";
+    sl.oninput = upd;
+    upd();
+  });
+}
+var LASTEP = null;
+
+// ==================================================================
+// POWERS OF A  (A^k = P D^k P^-1)
+// ==================================================================
+const dotF = (a, b) => a.reduce((t, x, i) => add(t, mul(x, b[i])), F(0));
+const powHTML = (A, Pc, Pi, cols) =>
+  '<p>When A = P D P<sup>\u22121</sup>, powers become easy. Since A\u00b2 = (P D P<sup>\u22121</sup>)(P D P<sup>\u22121</sup>) = P D\u00b2 P<sup>\u22121</sup> (the middle P<sup>\u22121</sup>P cancels), in general</p><div class="eq res">A<sup>k</sup> = P D<sup>k</sup> P<sup>\u22121</sup></div><p>and D<sup>k</sup> just raises each eigenvalue to the power k. Choose k (1 to 30):</p><div class="pow" data-a=\'' +
+  JSON.stringify(A.map((r) => r.map((x) => x.n / x.d))) +
+  "' data-int=\"" +
+  (A.every((r) => r.every((x) => x.d === 1 && Math.abs(x.n) < 1e9)) ? 1 : 0) +
+  "\" data-p='" +
+  JSON.stringify(Pc) +
+  "' data-pi='" +
+  JSON.stringify(Pi) +
+  "' data-l='" +
+  JSON.stringify(cols.map((cl) => cl.e.lc)) +
+  "' data-lr='" +
+  JSON.stringify(cols.map((cl) => (cl.e.lf ? [cl.e.lf.n, cl.e.lf.d] : null))) +
+  '\'><div class="row noprint"><label>k = <input class="pk" type="number" min="1" max="30" step="1" value="5"></label></div><div class="pd"></div><div class="pa"></div><div class="pc note"></div></div>';
+function initPow(root) {
+  root.querySelectorAll(".pow").forEach((w) => {
+    if (w.dataset.on) return;
+    w.dataset.on = "1";
+    const A = JSON.parse(w.dataset.a),
+      P = JSON.parse(w.dataset.p),
+      Pi = JSON.parse(w.dataset.pi),
+      L = JSON.parse(w.dataset.l),
+      LR = JSON.parse(w.dataset.lr),
+      isInt = w.dataset.int === "1",
+      n = A.length;
+    const inp = w.querySelector(".pk"),
+      pd = w.querySelector(".pd"),
+      pa = w.querySelector(".pa"),
+      pc = w.querySelector(".pc");
+    const nf = (x) => {
+        if (Math.abs(x) < 1e-9) return "0";
+        return (+x.toPrecision(6)).toString().replace("-", "\u2212");
+      },
+      cf = (z) =>
+        Math.abs(z[1]) < 1e-9 * Math.max(1, Math.abs(z[0]))
+          ? nf(z[0])
+          : nf(z[0]) + (z[1] < 0 ? " \u2212 " : " + ") + nf(Math.abs(z[1])) + "i";
+    const bm = (X, Y) =>
+      X.map((r) =>
+        Y[0].map((_, j) => r.reduce((t, x, k) => t + x * Y[k][j], isInt ? 0n : 0)),
+      );
+    const go = () => {
+      let k = Math.round(+inp.value);
+      if (!(k >= 1)) k = 1;
+      if (k > 30) k = 30;
+      inp.value = k;
+      const Lk = L.map((l) => {
+        const r = Math.hypot(l[0], l[1]),
+          th = Math.atan2(l[1], l[0]),
+          rk = Math.pow(r, k);
+        return r < 1e-12 ? [0, 0] : [rk * Math.cos(k * th), rk * Math.sin(k * th)];
+      });
+      const ds = L.map((l, i) => {
+        if (LR[i]) {
+          const bn = BigInt(LR[i][0]) ** BigInt(k),
+            bd = BigInt(LR[i][1]) ** BigInt(k);
+          return (bd === 1n ? bn.toString() : bn.toString() + "/" + bd.toString()).replace(
+            "-",
+            "\u2212",
+          );
+        }
+        return cf(Lk[i]);
+      });
+      let res = A.map((_, i) => A.map((_, j) => (isInt ? (i === j ? 1n : 0n) : +(i === j)))),
+        base = A.map((r) => r.map((x) => (isInt ? BigInt(x) : x))),
+        e = k;
+      while (e > 0) {
+        if (e & 1) res = bm(res, base);
+        base = bm(base, base);
+        e >>= 1;
+      }
+      const num = res.map((r) => r.map((x) => Number(x)));
+      const M = A.map((_, i) =>
+        A.map((_, c) => {
+          let t = [0, 0];
+          for (let j = 0; j < n; j++) {
+            const u = cm(cm(P[i][j], Lk[j]), Pi[j][c]);
+            t = [t[0] + u[0], t[1] + u[1]];
+          }
+          return t;
+        }),
+      );
+      let diff = 0,
+        mx = 1;
+      num.forEach((r, i) =>
+        r.forEach((x, j) => {
+          diff = Math.max(diff, Math.hypot(M[i][j][0] - x, M[i][j][1]));
+          mx = Math.max(mx, Math.abs(x));
+        }),
+      );
+      pd.innerHTML =
+        "<p>D<sup>" +
+        k +
+        '</sup> =</p><div class="sc">' +
+        mat(A.map((_, i) => A.map((_, j) => (i === j ? ds[i] : "0")))) +
+        "</div>" +
+        (LR.some((x) => !x)
+          ? '<p class="note">(Decimals are shown for irrational or complex eigenvalues.)</p>'
+          : "");
+      pa.innerHTML =
+        "<p>A<sup>" +
+        k +
+        '</sup> =</p><div class="sc">' +
+        mat(
+          res.map((r) => r.map((x) => (isInt ? x.toString().replace("-", "\u2212") : nf(x)))),
+        ) +
+        "</div>";
+      const rel = diff / mx;
+      pc.innerHTML = isFinite(rel)
+        ? "Check: P D<sup>" +
+          k +
+          "</sup> P<sup>\u22121</sup> matches A<sup>" +
+          k +
+          "</sup> (relative difference about " +
+          rel.toExponential(1) +
+          ") " +
+          (rel < 1e-6
+            ? '<span class="ok">\u2713</span>'
+            : '<span class="err">\u2717</span>') +
+          (isInt
+            ? ". A<sup>" +
+              k +
+              "</sup> was found by repeated multiplication with exact whole numbers, so the match confirms the formula."
+            : ".")
+        : "The numbers are too large to compare.";
+    };
+    inp.oninput = go;
+    go();
+  });
+}
+var LASTQ = null;
+
+// ==================================================================
+// THE SOLVER: builds every step-by-step card
+// Step 1 matrix -> Step 2 det(lambda I - A) -> Step 3 expand -> Step 4 roots
+// -> eigenvectors -> diagonalization -> final answer
+// ==================================================================
+function solve(A) {
+  const n = A.length,
+    H = [];
+  const card = (t, b, u) =>
+    H[u ? "unshift" : "push"](
+      '<details class="card" open><summary>' + t + "</summary>" + b + "</details>",
+    );
+  card("Step 1 — The matrix", '<div class="sc">A = ' + matF(A) + "</div>");
+  const LI = A.map((r, i) =>
+    r.map((x, j) => (i === j ? lm(x) : fs(neg(x)).replace(/^−?0$/, "0"))),
+  );
+  const tri =
+    A.every((r, i) => r.every((x, j) => j >= i || z(x))) ||
+    A.every((r, i) => r.every((x, j) => j <= i || z(x)));
+  card(
+    "Step 2 — Set up the characteristic equation",
+    '<p>An eigenvalue λ satisfies det(λI − A) = 0 (Thm 4.2).</p><div class="sc">λI − A = ' +
+      mat(LI) +
+      "</div>" +
+      (tri
+        ? '<p class="note">A is triangular, so by Thm 4.3 its eigenvalues are the main diagonal entries.</p>'
+        : ""),
+  );
+  let c,
+    info,
+    Es = null;
+  const tr = A.reduce((s, r, i) => add(s, r[i]), F(0));
+  if (n === 2) {
+    const dt = det2(A[0][0], A[0][1], A[1][0], A[1][1]);
+    c = [F(1), neg(tr), dt];
+    info =
+      "trace = " +
+      fs(tr) +
+      ", det(A) = " +
+      fs(dt) +
+      "<br>det(λI − A) = λ² − (trace)λ + det(A)";
+  } else if (n === 3) {
+    const m1 = det2(A[0][0], A[0][1], A[1][0], A[1][1]),
+      m2 = det2(A[0][0], A[0][2], A[2][0], A[2][2]),
+      m3 = det2(A[1][1], A[1][2], A[2][1], A[2][2]);
+    const sm = add(add(m1, m2), m3);
+    const cof = (i, j, k, l) => det2(A[i][k], A[i][l], A[j][k], A[j][l]);
+    const dt = add(
+      sub(mul(A[0][0], cof(1, 2, 1, 2)), mul(A[0][1], cof(1, 2, 0, 2))),
+      mul(A[0][2], cof(1, 2, 0, 1)),
+    );
+    c = [F(1), neg(tr), sm, neg(dt)];
+    info =
+      "trace = " +
+      fs(tr) +
+      ", sum of 2×2 principal minors = " +
+      fs(sm) +
+      ", det(A) = " +
+      fs(dt) +
+      "<br>det(λI − A) = λ³ − (trace)λ² + (sum of minors)λ − det(A)";
+  } else {
+    Es = [F(1)];
+    for (let k = 1; k <= n; k++) {
+      let sm = F(0);
+      (function rec(st, ch) {
+        if (ch.length === k) {
+          sm = add(sm, detF(ch.map((i) => ch.map((j) => A[i][j]))));
+          return;
+        }
+        for (let i = st; i < n; i++) rec(i + 1, ch.concat(i));
+      })(0, []);
+      Es.push(sm);
+    }
+    c = Es.map((e, k) => (k % 2 ? neg(e) : e));
+  }
+  const E = (i, j) => (i === j ? [neg(A[i][i]), F(1)] : [neg(A[i][j])]);
+  const pm = (a, b) => {
+    const r = Array(a.length + b.length - 1)
+      .fill(0)
+      .map(() => F(0));
+    a.forEach((x, i) => b.forEach((y, j) => (r[i + j] = add(r[i + j], mul(x, y)))));
+    return r;
+  };
+  const pa = (a, b) => {
+    const r = [];
+    for (let i = 0; i < Math.max(a.length, b.length); i++)
+      r.push(add(a[i] || F(0), b[i] || F(0)));
+    return r;
+  };
+  const tp = (p) => {
+    p = p.slice();
+    while (p.length > 1 && z(p[p.length - 1])) p.pop();
+    return p;
+  };
+  const ps = (p) => polyStr(tp(p).reverse());
+  const d2 = (a, b, cc, d) => pa(pm(a, d), pm(b, cc).map(neg));
+  const q = (i, j) => "(" + LI[i][j] + ")";
+  let html, tot;
+  if (n === 2) {
+    tot = d2(E(0, 0), E(0, 1), E(1, 0), E(1, 1));
+    html =
+      '<p>For a 2×2 matrix: det = (top-left)(bottom-right) − (top-right)(bottom-left).</p><div class="eq">det(λI − A) = ' +
+      q(0, 0) +
+      q(1, 1) +
+      " − " +
+      q(0, 1) +
+      q(1, 0) +
+      "</div>";
+  } else if (n === 3) {
+    const cols = [
+        [1, 2],
+        [0, 2],
+        [0, 1],
+      ],
+      sg = [1, -1, 1];
+    const ms = cols.map(([a, b]) => d2(E(1, a), E(1, b), E(2, a), E(2, b)));
+    tot = [0, 1, 2].reduce(
+      (acc, j) =>
+        pa(
+          acc,
+          pm(E(0, j), ms[j]).map((x) => (sg[j] === 1 ? x : neg(x))),
+        ),
+      [F(0)],
+    );
+    const op = (j) => (j ? (j === 1 ? " − " : " + ") : "");
+    html =
+      '<p>Expand along the first row (cofactor expansion):</p><div class="sc">det(λI − A) = ' +
+      [0, 1, 2]
+        .map(
+          (j) =>
+            op(j) +
+            q(0, j) +
+            " · det" +
+            mat([
+              [LI[1][cols[j][0]], LI[1][cols[j][1]]],
+              [LI[2][cols[j][0]], LI[2][cols[j][1]]],
+            ]),
+        )
+        .join("") +
+      "</div>" +
+      "<p>Evaluate each 2×2 determinant:</p>" +
+      cols
+        .map(
+          ([a, b], j) =>
+            '<div class="eq">' +
+            q(1, a) +
+            q(2, b) +
+            " − " +
+            q(1, b) +
+            q(2, a) +
+            " = " +
+            ps(ms[j]) +
+            "</div>",
+        )
+        .join("") +
+      '<p>Put them together:</p><div class="eq">det(λI − A) = ' +
+      [0, 1, 2].map((j) => op(j) + q(0, j) + "(" + ps(ms[j]) + ")").join("") +
+      "</div>";
+  } else {
+    html =
+      "<p>Expanding a " +
+      n +
+      "×" +
+      n +
+      ' determinant by cofactors is very long, so we use the equivalent formula</p><div class="eq">det(λI − A) = λ<sup>' +
+      n +
+      "</sup> − E<sub>1</sub>λ<sup>" +
+      (n - 1) +
+      "</sup> + E<sub>2</sub>λ<sup>" +
+      (n - 2) +
+      "</sup> − … + (−1)<sup>" +
+      n +
+      "</sup>E<sub>" +
+      n +
+      "</sub></div><p>where E<sub>k</sub> is the sum of all k×k <b>principal minors</b> (minors using the same rows and columns). E<sub>1</sub> is the trace and E<sub>" +
+      n +
+      '</sub> = det(A).</p><div class="eq">' +
+      Es.slice(1)
+        .map(
+          (e, k) =>
+            "E<sub>" +
+            (k + 1) +
+            "</sub> = " +
+            fs(e) +
+            (k === 0 ? " (trace)" : k === n - 1 ? " = det(A)" : ""),
+        )
+        .join("<br>") +
+      "</div>" +
+      (tri
+        ? '<p class="note">Since A is triangular, this is just the product (λ − a<sub>11</sub>)(λ − a<sub>22</sub>)… of the diagonal factors (Thm 4.3).</p>'
+        : "");
+  }
+  if (n < 4) c = tp(tot).reverse();
+  card(
+    "Step 3 — Expand the determinant",
+    html + '<div class="eq res">det(λI − A) = ' + polyStr(c) + " = 0</div>",
+  );
+  const { roots, rest: rest0 } = ratRoots(c);
+  const groups = [];
+  roots.forEach((r) => {
+    const g = groups.find((g) => g.r.n === r.n && g.r.d === r.d);
+    g ? g.k++ : groups.push({ r, k: 1 });
+  });
+  groups.sort((a, b) => a.r.n / a.r.d - b.r.n / b.r.d);
+  const { quads, rest } = extractQuads(rest0);
+  const MK = (o) =>
+      o ? ' <span class="ok">\u2713</span>' : ' <span class="err">\u2717</span>',
+    mulT = (k) => (k > 1 ? " (multiplicity " + k + ")" : "");
+  const QI = quads.map((q) => {
+    const D = q.s * q.s - 4 * q.p,
+      { k: kk, m } = sqfree(D),
+      K = mkK(m),
+      lam = { a: F(q.s, 2), b: F(kk, 2) },
+      lamC = { a: lam.a, b: neg(lam.b) };
+    const Mx = A.map((r, i) => r.map((x, j) => (i === j ? K.sub(lam, K.c(x)) : K.c(neg(x)))));
+    return { q, D, kk, m, K, lam, lamC, Mx, vs: nullK(Mx, K, n) };
+  });
+  const qs = (o, cj) => fmtK(cj ? o.lamC : o.lam, o.m),
+    qc = (o, cj) => kc(o.lam, o.m, cj ? -1 : 1);
+  const evx = (o, cj) =>
+    "\u03bb = " +
+    qs(o, cj) +
+    (o.m > 0 ? " (\u2248 " + cx(qc(o, cj)) + ")" : "") +
+    mulT(o.q.k);
+  let fac =
+    groups.map((g) => "(" + lm(g.r) + ")" + sup(g.k)).join("") +
+    quads.map((q) => "(" + polyStr([F(1), F(-q.s), F(q.p)]) + ")" + sup(q.k)).join("");
+  let restRoots = [],
+    restG = [];
+  if (rest.length > 1) {
+    fac += "(" + polyStr(rest) + ")";
+    restRoots = dk(rest.map((x) => x.n / x.d));
+    restG = grpRoots(restRoots);
+  }
+  const evAll = groups
+    .map((g) => "\u03bb = " + fs(g.r) + mulT(g.k))
+    .concat(QI.flatMap((o) => [evx(o, 0), evx(o, 1)]))
+    .concat(restG.map((g) => "\u03bb \u2248 " + cx(g.r) + mulT(g.k)));
+  let sol = '<div class="eq res">' + fac + " = 0</div>";
+  QI.forEach((o) => {
+    sol +=
+      "<p>The factor <b>" +
+      polyStr([F(1), F(-o.q.s), F(o.q.p)]) +
+      "</b> has no rational roots. Use the quadratic formula \u03bb = (s \u00b1 \u221aD)/2, where s = " +
+      o.q.s +
+      " is the sum of its roots and D = s\u00b2 \u2212 4p = " +
+      o.q.s +
+      "\u00b2 \u2212 4(" +
+      o.q.p +
+      ") = " +
+      o.D +
+      ". " +
+      (o.D < 0
+        ? "D is negative, so the roots are complex."
+        : "D is not a perfect square, so the roots are irrational.") +
+      (o.kk > 1
+        ? " Simplify \u221a" + Math.abs(o.D) + " = " + o.kk + "\u221a" + Math.abs(o.m) + "."
+        : "") +
+      '</p><div class="eq">\u03bb = ' +
+      qs(o, 0) +
+      " &nbsp;or&nbsp; \u03bb = " +
+      qs(o, 1) +
+      "</div>";
+  });
+  sol += "<p><b>Eigenvalues:</b> " + evAll.join(", ") + "</p>";
+  if (restRoots.length)
+    sol +=
+      '<p class="note">The leftover factor (degree ' +
+      (rest.length - 1) +
+      ") has no rational roots and no simple closed form, so its roots are approximated numerically (decimals or complex numbers).</p>";
+  card("Step 4 \u2014 Solve for the eigenvalues", sol);
+  {
+    const dtc = n % 2 ? neg(c[n]) : c[n],
+      all = groups.flatMap((g) => Array(g.k).fill(g.r)),
+      eq = (a, b) => a.n === b.n && a.d === b.d;
+    let body;
+    if (!restRoots.length) {
+      let sm = all.reduce(add, F(0)),
+        pd = all.reduce(mul, F(1));
+      const sp = all.map(fs),
+        pp = all.map((x) => "(" + fs(x) + ")");
+      QI.forEach((o) => {
+        for (let t = 0; t < o.q.k; t++) {
+          sm = add(sm, F(o.q.s));
+          pd = mul(pd, F(o.q.p));
+          sp.push("(" + qs(o, 0) + ") + (" + qs(o, 1) + ")");
+          pp.push("(" + qs(o, 0) + ")(" + qs(o, 1) + ")");
+        }
+      });
+      body =
+        '<p>The eigenvalues should add up to the trace of A:</p><div class="eq">' +
+        sp.join(" + ") +
+        " = " +
+        fs(sm) +
+        ", trace(A) = " +
+        fs(tr) +
+        MK(eq(sm, tr)) +
+        '</div><p>and multiply to det(A):</p><div class="eq">' +
+        pp.join(" \u00d7 ") +
+        " = " +
+        fs(pd) +
+        ", det(A) = " +
+        fs(dtc) +
+        MK(eq(pd, dtc)) +
+        "</div>";
+    } else {
+      const zs = all
+          .map((x) => [x.n / x.d, 0])
+          .concat(
+            QI.flatMap((o) =>
+              Array(o.q.k)
+                .fill(0)
+                .flatMap(() => [qc(o, 0), qc(o, 1)]),
+            ),
+          )
+          .concat(restRoots),
+        sm = zs.reduce((a, x) => a + x[0], 0),
+        pd = zs.reduce(cm, [1, 0]),
+        t = tr.n / tr.d,
+        d = dtc.n / dtc.d;
+      body =
+        '<p>With decimal eigenvalues the check is approximate:</p><div class="eq">sum of eigenvalues \u2248 ' +
+        fmt(sm) +
+        ", trace(A) = " +
+        fs(tr) +
+        MK(Math.abs(sm - t) < 1e-6 * (1 + Math.abs(t))) +
+        '</div><div class="eq">product of eigenvalues \u2248 ' +
+        fmt(pd[0]) +
+        ", det(A) = " +
+        fs(dtc) +
+        MK(
+          Math.abs(pd[0] - d) < 1e-6 * (1 + Math.abs(d)) &&
+            Math.abs(pd[1]) < 1e-6 * (1 + Math.abs(d)),
+        ) +
+        "</div>";
+    }
+    card("Quick check \u2014 trace and determinant", body);
+  }
+  let s = 5;
+  const fin = [];
+  groups.forEach((g) => {
+    const M = A.map((r, i) => r.map((x, j) => (i === j ? sub(g.r, x) : neg(x))));
+    const { R, piv, log } = rref(M);
+    const B = nullBasis(R, piv, n);
+    fin.push({ g, B });
+    const sp = B.length
+      ? B.map(
+          (_, i) =>
+            (B.length > 1 ? "<i>t<sub>" + (i + 1) + "</sub></i>" : "<i>t</i>") +
+            " " +
+            matF(B[i].map((x) => [x])),
+        ).join(" + ")
+      : "";
+    card(
+      "Step " + s++ + " \u2014 Eigenvectors for \u03bb = " + fs(g.r),
+      "<p>Solve (\u03bbI \u2212 A)<b>x</b> = <b>0</b> with \u03bb = " +
+        fs(g.r) +
+        '. Row-reduce (Gauss\u2013Jordan), one operation at a time. <span class="note">(Filled box = pivot, blue row = the row that operation changed.)</span></p><div class="sc">' +
+        matF(M) +
+        "</div>" +
+        rowOps(log, n) +
+        '<div style="margin:8px 0"><b>x</b> = ' +
+        sp +
+        ' <span class="note">(parameters \u2260 0)</span></div>' +
+        verify(A, g.r, B) +
+        '<div class="res"><b>Basis of the eigenspace:</b> ' +
+        B.map((v) => matF(v.map((x) => [x]))).join(" , ") +
+        '<br>Dimension of eigenspace = <span class="ok">' +
+        B.length +
+        "</span>, multiplicity = " +
+        g.k +
+        (B.length < g.k
+          ? ' <span class="note">(dimension is less than multiplicity, allowed since multiplicity \u2265 dimension)</span>'
+          : "") +
+        "</div>",
+    );
+  });
+  QI.forEach((o) => {
+    const K = o.K,
+      vc = o.vs.map((v) => v.map((x) => ({ a: x.a, b: neg(x.b) }))),
+      chk = (vs, lam) =>
+        vs.every((v) =>
+          A.every((r, i) =>
+            K.eq(
+              r.reduce((t, x, j) => K.add(t, K.mul(K.c(x), v[j])), K.c(F(0))),
+              K.mul(lam, v[i]),
+            ),
+          ),
+        ),
+      vh = (vs) =>
+        vs
+          .map(
+            (v, i) =>
+              (vs.length > 1 ? "<i>t<sub>" + (i + 1) + "</sub></i>" : "<i>t</i>") +
+              " " +
+              mat(v.map((x) => [fmtK(x, o.m)])),
+          )
+          .join(" + ");
+    card(
+      "Step " +
+        s++ +
+        " \u2014 Eigenvectors for \u03bb = " +
+        qs(o, 0) +
+        " and \u03bb = " +
+        qs(o, 1),
+      "<p>These eigenvalues have the form a + b" +
+        (o.m > 0 ? "\u221a" + o.m : o.m === -1 ? "i" : "i\u221a" + -o.m) +
+        ", so we row-reduce (\u03bbI \u2212 A)<b>x</b> = <b>0</b> exactly with numbers of that form. Nothing is rounded.</p>" +
+        "<p>For <b>\u03bb = " +
+        qs(o, 0) +
+        '</b>:</p><div class="sc">' +
+        mat(o.Mx.map((r) => r.map((x) => fmtK(x, o.m)))) +
+        '</div><div style="margin:8px 0"><b>x</b> = ' +
+        vh(o.vs) +
+        ' <span class="note">(parameters \u2260 0)</span></div>' +
+        "<p>For <b>\u03bb = " +
+        qs(o, 1) +
+        '</b> the eigenvector is the <b>conjugate</b> (flip the sign of the root part):</p><div style="margin:8px 0"><b>x</b> = ' +
+        vh(vc) +
+        "</div>" +
+        '<p class="note">Exact check: A<b>x</b> = \u03bb<b>x</b> holds for both eigenvalues' +
+        MK(chk(o.vs, o.lam) && chk(vc, o.lamC)) +
+        ". Dimension of each eigenspace = " +
+        o.vs.length +
+        ", multiplicity = " +
+        o.q.k +
+        ".</p>",
+    );
+  });
+  const nv = restG.map((g) => ({ g, ...nullNum(A, g.r) }));
+  nv.forEach((o) =>
+    card(
+      "Step " +
+        s++ +
+        " \u2014 Eigenvector" +
+        (o.vs.length > 1 ? "s" : "") +
+        " for \u03bb \u2248 " +
+        cx(o.g.r),
+      "<p>This eigenvalue has no simple exact form, so (\u03bbI \u2212 A)<b>x</b> = <b>0</b> is solved numerically. " +
+        (o.vs.length > 1
+          ? "Its solutions fill a space of dimension " +
+            o.vs.length +
+            "; any combination of the vectors below (not all parameters zero) is an eigenvector."
+          : "The solutions form a line, and any nonzero point on it is an eigenvector. It is scaled so its largest entry is 1.") +
+        '</p><div class="sc"><b>x</b> = ' +
+        vecsHTML(o.vs) +
+        ' <span class="note">(parameters \u2260 0)</span></div><p class="note">Check: the largest entry of |A<b>x</b> \u2212 \u03bb<b>x</b>| is about ' +
+        o.res.toExponential(1) +
+        MK(o.res < 1e-6) +
+        ". Dimension of eigenspace = " +
+        o.vs.length +
+        ", multiplicity = " +
+        o.g.k +
+        ".</p>",
+    ),
+  );
+  // ---- unified list of eigenpairs
+  const EP = [];
+  fin.forEach(({ g, B }) =>
+    EP.push({
+      ls: fs(g.r),
+      pre: "=",
+      lc: [g.r.n / g.r.d, 0],
+      lf: g.r,
+      k: g.k,
+      vs: B.map((v) => ({ s: v.map(fs), c: v.map((x) => [x.n / x.d, 0]), fr: v })),
+    }),
+  );
+  QI.forEach((o) =>
+    [0, 1].forEach((cj) => {
+      const vv = cj ? o.vs.map((v) => v.map((x) => ({ a: x.a, b: neg(x.b) }))) : o.vs;
+      EP.push({
+        ls: qs(o, cj),
+        pre: "=",
+        lc: qc(o, cj),
+        k: o.q.k,
+        vs: vv.map((v) => ({
+          s: v.map((x) => fmtK(x, o.m)),
+          c: v.map((x) => kc(x, o.m, 1)),
+          fr: null,
+        })),
+      });
+    }),
+  );
+  nv.forEach((o) =>
+    EP.push({
+      ls: cx(o.g.r),
+      pre: "\u2248",
+      lc: o.g.r,
+      k: o.g.k,
+      vs: o.vs.map((v) => ({ s: v.map(cx), c: v, fr: null })),
+    }),
+  );
+  LASTEP = EP;
+  const nvec = EP.reduce((t, e) => t + e.vs.length, 0),
+    isDiag = nvec === n,
+    cols = [];
+  EP.forEach((e) => e.vs.forEach((v) => cols.push({ e, v })));
+  // ---- diagonalization
+  {
+    let body;
+    if (isDiag) {
+      const Pm = A.map((_, i) => cols.map((cl) => cl.v.s[i])),
+        Dm = cols.map((cl, i) => cols.map((_, j) => (i === j ? cl.e.ls : "0")));
+      let pinv, chk;
+      if (cols.every((cl) => cl.v.fr)) {
+        const Pf = A.map((_, i) => cols.map((cl) => cl.v.fr[i])),
+          aug = Pf.map((r, i) => r.concat(A.map((_, j) => F(i === j ? 1 : 0)))),
+          { R } = rref(aug),
+          Pi = R.map((r) => r.slice(n));
+        const B2 = Pf.map((r) => r.map((x, j) => mul(x, cols[j].e.lf))).map((r) =>
+          Pi[0].map((_, j) => r.reduce((t, x, k) => add(t, mul(x, Pi[k][j])), F(0))),
+        );
+        pinv = matF(Pi);
+        chk =
+          "P D P<sup>\u22121</sup> = A holds exactly" +
+          MK(B2.every((r, i) => r.every((x, j) => x.n === A[i][j].n && x.d === A[i][j].d)));
+      } else {
+        const Pc = A.map((_, i) => cols.map((cl) => cl.v.c[i])),
+          Pi = cinv(Pc);
+        if (Pi) {
+          const Dc = cols.map((cl, i) => cols.map((_, j) => (i === j ? cl.e.lc : [0, 0]))),
+            PDP = cmm(cmm(Pc, Dc), Pi),
+            res = Math.max(
+              ...PDP.flatMap((r, i) =>
+                r.map((x, j) => cn(cs(x, [A[i][j].n / A[i][j].d, 0]))),
+              ),
+            );
+          pinv =
+            mat(Pi.map((r) => r.map(cx))) +
+            '<p class="note">(P<sup>\u22121</sup> in decimals)</p>';
+          chk =
+            "P D P<sup>\u22121</sup> \u2248 A, largest difference about " +
+            res.toExponential(1) +
+            MK(res < 1e-6);
+        } else {
+          pinv = '<p class="note">P<sup>\u22121</sup> could not be computed reliably.</p>';
+          chk = "";
+        }
+      }
+      const cplx = cols.some((cl) => Math.abs(cl.e.lc[1]) > 1e-9);
+      body =
+        "<p>A is <b>diagonalizable</b>: it has " +
+        n +
+        " linearly independent eigenvectors. Use them as the columns of P, and put the matching eigenvalues on the diagonal of D" +
+        (cplx ? " (over the complex numbers)" : "") +
+        ':</p><div class="sc">P = ' +
+        mat(Pm) +
+        " &nbsp;&nbsp; D = " +
+        mat(Dm) +
+        '</div><p>Then P<sup>\u22121</sup> is</p><div class="sc">' +
+        pinv +
+        "</div><p>" +
+        chk +
+        '.</p><div class="eq res">A = P D P<sup>\u22121</sup></div><p class="note">Handy consequence: A<sup>k</sup> = P D<sup>k</sup> P<sup>\u22121</sup>, and D<sup>k</sup> just raises each diagonal entry to the power k.</p>';
+    } else
+      body =
+        "<p>A is <b>not diagonalizable</b>: it has only " +
+        nvec +
+        " linearly independent eigenvector" +
+        (nvec === 1 ? "" : "s") +
+        ", but a " +
+        n +
+        "\u00d7" +
+        n +
+        " matrix needs " +
+        n +
+        ".</p><p>" +
+        EP.filter((e) => e.vs.length < e.k)
+          .map(
+            (e) =>
+              "\u03bb " +
+              e.pre +
+              " " +
+              e.ls +
+              " has multiplicity " +
+              e.k +
+              " but its eigenspace has dimension only " +
+              e.vs.length,
+          )
+          .join("; ") +
+        '.</p><p class="note">A matrix is diagonalizable exactly when, for every eigenvalue, the dimension of its eigenspace equals its multiplicity.</p>';
+    if (SHOW_DIAG) card("Diagonalization \u2014 is A = P D P<sup>\u22121</sup> possible?", body);
+  }
+  // ---- unit eigenvectors
+  if (SHOW_EXTRA) {
+    const symm = A.every((r, i) => r.every((x, j) => x.n === A[j][i].n && x.d === A[j][i].d)),
+      rows = [];
+    EP.forEach((e) =>
+      e.vs.forEach((v, vi) => {
+        const nr = Math.sqrt(v.c.reduce((t, x) => t + x[0] * x[0] + x[1] * x[1], 0)),
+          u = v.c.map((x) => [x[0] / nr, x[1] / nr]);
+        let exs = "";
+        if (v.fr) {
+          const Ls = v.fr.reduce((l, x) => lcm(l, x.d), 1);
+          let w = v.fr.map((x) => x.n * (Ls / x.d));
+          const g = w.reduce((a, b) => gcd(a, b), 0) || 1;
+          w = w.map((x) => x / g);
+          const N = w.reduce((t, x) => t + x * x, 0),
+            { k: kk, m } = sqfree(N);
+          exs =
+            m === 1
+              ? matF(w.map((x) => [F(x, kk)]))
+              : '<span class="note">1/' +
+                (kk > 1 ? kk : "") +
+                "\u221a" +
+                m +
+                " \u00d7</span> " +
+                mat(w.map((x) => ["" + x]));
+        }
+        rows.push(
+          '<div style="margin:10px 0">For <b>\u03bb ' +
+            e.pre +
+            " " +
+            e.ls +
+            "</b>" +
+            (e.vs.length > 1
+              ? ' <span class="note">(basis vector ' + (vi + 1) + ")</span>"
+              : "") +
+            ": " +
+            (exs ? exs + " &nbsp;\u2248&nbsp; " : "") +
+            mat(u.map((x) => [cx(x)])) +
+            "</div>",
+        );
+      }),
+    );
+    card(
+      "Unit eigenvectors (length 1)",
+      "<p>A <b>unit eigenvector</b> is an eigenvector divided by its length \u2016<b>x</b>\u2016 = \u221a(|x<sub>1</sub>|\u00b2 + \u2026 + |x<sub>n</sub>|\u00b2). It points the same way, so it is still an eigenvector (the sign can be flipped).</p>" +
+        rows.join("") +
+        (symm
+          ? '<p class="note"><b>A is symmetric</b>, so eigenvectors that belong to different eigenvalues are perpendicular. Unit eigenvectors can then be the columns of an orthogonal matrix P with P<sup>\u22121</sup> = P<sup>T</sup>.</p>'
+          : "") +
+        (EP.some((e) => e.vs.length > 1)
+          ? '<p class="note">For an eigenspace of dimension 2 or more, each basis vector is scaled separately (they are not necessarily perpendicular to each other).</p>'
+          : ""),
+    );
+  }
+  // ---- orthogonal diagonalization (symmetric) and powers
+  {
+    const symm = A.every((r, i) => r.every((x, j) => x.n === A[j][i].n && x.d === A[j][i].d));
+    LASTQ = null;
+    if (isDiag && symm) {
+      let gs = "",
+        wInfo = "";
+      const cols2 = [];
+      if (EP.every((e) => e.vs.every((v) => v.fr))) {
+        const Wl = [];
+        EP.forEach((e) => {
+          const ws = [];
+          e.vs.forEach((v) => {
+            let w = v.fr.slice();
+            ws.forEach((u) => {
+              const c = div(dotF(v.fr, u), dotF(u, u));
+              w = w.map((x, i) => sub(x, mul(c, u[i])));
+            });
+            ws.push(w);
+          });
+          if (e.vs.length > 1)
+            gs +=
+              "<p>For <b>\u03bb = " +
+              e.ls +
+              "</b> the basis vectors found earlier are not perpendicular to each other, so apply <b>Gram\u2013Schmidt</b>: w<sub>1</sub> = v<sub>1</sub>, then w<sub>j</sub> = v<sub>j</sub> \u2212 \u03a3 [(v<sub>j</sub>\u00b7w<sub>i</sub>)/(w<sub>i</sub>\u00b7w<sub>i</sub>)] w<sub>i</sub>. This gives " +
+              ws.map((w) => matF(w.map((x) => [x]))).join(" , ") +
+              "</p>";
+          ws.forEach((w) => {
+            const Ls = w.reduce((l, x) => lcm(l, x.d), 1);
+            let iw = w.map((x) => x.n * (Ls / x.d));
+            const g = iw.reduce((a, b) => gcd(a, b), 0) || 1;
+            Wl.push({ w: iw.map((x) => x / g), e });
+          });
+        });
+        const dt = (a, b) => a.reduce((t, x, i) => t + x * b[i], 0),
+          perp = Wl.every((u, i) => Wl.every((v, j) => i === j || dt(u.w, v.w) === 0)),
+          Ns = Wl.map((u) => dt(u.w, u.w)),
+          sq = Ns.map(sqfree),
+          len = sq.map((o) => (o.m === 1 ? "" + o.k : (o.k > 1 ? o.k : "") + "\u221a" + o.m));
+        Wl.forEach((u, j) => cols2.push({ q: u.w.map((x) => x / Math.sqrt(Ns[j])), e: u.e }));
+        const allSq = sq.every((o) => o.m === 1),
+          same = Ns.every((N) => N === Ns[0]);
+        wInfo =
+          "<p>Perpendicular eigenvectors (whole-number columns) w<sub>1</sub>, \u2026, w<sub>" +
+          n +
+          '</sub>:</p><div class="sc">W = ' +
+          mat(A.map((_, i) => Wl.map((u) => "" + u.w[i]))) +
+          "</div><p>They are exactly perpendicular: every w<sub>i</sub>\u00b7w<sub>j</sub> = 0 for i \u2260 j" +
+          MK(perp) +
+          ". Their lengths are " +
+          len.map((t, j) => "\u2016w<sub>" + (j + 1) + "</sub>\u2016 = " + t).join(", ") +
+          ".</p>" +
+          (allSq
+            ? '<p>All lengths are whole numbers, so Q has exact entries:</p><div class="sc">Q = ' +
+              matF(A.map((_, i) => Wl.map((u, j) => F(u.w[i], sq[j].k)))) +
+              "</div>"
+            : same
+              ? "<p>All columns have the same length, so Q = (1/" +
+                len[0] +
+                ") \u00d7 W exactly. In decimals:</p>"
+              : "<p>Divide each column by its length to get Q (decimals):</p>");
+      } else {
+        EP.forEach((e) => {
+          const ws = [];
+          e.vs.forEach((v) => {
+            let w = v.c.map((x) => x[0]);
+            ws.forEach((u) => {
+              const c =
+                w.reduce((t, x, i) => t + x * u[i], 0) / u.reduce((t, x) => t + x * x, 0);
+              w = w.map((x, i) => x - c * u[i]);
+            });
+            ws.push(w);
+          });
+          if (e.vs.length > 1)
+            gs +=
+              "<p>For <b>\u03bb " +
+              e.pre +
+              " " +
+              e.ls +
+              "</b> the eigenspace has dimension " +
+              e.vs.length +
+              ", so Gram\u2013Schmidt (subtract projections) is applied to make its basis vectors perpendicular.</p>";
+          ws.forEach((w) => {
+            const nm = Math.hypot(...w);
+            cols2.push({ q: w.map((x) => x / nm), e });
+          });
+        });
+        wInfo =
+          "<p>These eigenvalues are not all rational, so the perpendicular unit eigenvectors are computed in decimals (eigenvectors for different eigenvalues are already perpendicular).</p>";
+      }
+      const Q = A.map((_, i) => cols2.map((c) => c.q[i])),
+        Af = A.map((r) => r.map((x) => x.n / x.d)),
+        QtAQ = cols2.map((ci) =>
+          cols2.map((cj) =>
+            ci.q.reduce(
+              (t, a, k) => t + a * Af[k].reduce((s2, b, m) => s2 + b * cj.q[m], 0),
+              0,
+            ),
+          ),
+        ),
+        res1 = Math.max(
+          ...QtAQ.flatMap((r, i) =>
+            r.map((x, j) => Math.abs(x - (i === j ? cols2[i].e.lc[0] : 0))),
+          ),
+        ),
+        res2 = Math.max(
+          ...cols2.flatMap((ci, i) =>
+            cols2.map((cj, j) =>
+              Math.abs(ci.q.reduce((t, a, k) => t + a * cj.q[k], 0) - (i === j ? 1 : 0)),
+            ),
+          ),
+        );
+      LASTQ = { Q, lam: cols2.map((c) => c.e.lc[0]) };
+      if (SHOW_EXTRA) card(
+        "Orthogonal diagonalization \u2014 A = Q D Q<sup>T</sup> (symmetric matrix)",
+        '<p>Because A is <b>symmetric</b> (A = A<sup>T</sup>), it can be diagonalized by an <b>orthogonal</b> matrix Q: its columns are unit eigenvectors that are perpendicular to each other. Then Q<sup>\u22121</sup> = Q<sup>T</sup>, so no matrix inversion is needed:</p><div class="eq res">A = Q D Q<sup>T</sup></div>' +
+          gs +
+          wInfo +
+          '<div class="sc">Q = ' +
+          mat(Q.map((r) => r.map((x) => cx([x, 0])))) +
+          " &nbsp;&nbsp; D = " +
+          mat(cols2.map((c, i) => cols2.map((_, j) => (i === j ? c.e.ls : "0")))) +
+          "</div>" +
+          '<p class="note">Check: Q<sup>T</sup>Q = I (largest error about ' +
+          res2.toExponential(1) +
+          ")" +
+          MK(res2 < 1e-9) +
+          " and Q<sup>T</sup>AQ = D (largest error about " +
+          res1.toExponential(1) +
+          ")" +
+          MK(res1 < 1e-9) +
+          '.</p><p class="note">Spectral form: A = \u03bb<sub>1</sub>u<sub>1</sub>u<sub>1</sub><sup>T</sup> + \u2026 + \u03bb<sub>n</sub>u<sub>n</sub>u<sub>n</sub><sup>T</sup>, where u<sub>j</sub> are the columns of Q.</p>',
+      );
+    }
+    if (isDiag) {
+      const Pc = A.map((_, i) => cols.map((cl) => cl.v.c[i])),
+        Pi = cinv(Pc);
+      if (Pi && SHOW_DIAG)
+        card(
+          "Powers of A \u2014 A<sup>k</sup> = P D<sup>k</sup> P<sup>\u22121</sup>",
+          powHTML(A, Pc, Pi, cols),
+        );
+    }
+  }
+  if (n === 2 && SHOW_EXTRA) card("Picture \u2014 what A does to directions", vizHTML(A));
+  const evecLine = (e) =>
+    '<div style="margin:8px 0">For <b>\u03bb ' +
+    e.pre +
+    " " +
+    e.ls +
+    "</b>: " +
+    e.vs
+      .map(
+        (v, i) =>
+          (e.vs.length > 1 ? "<i>t<sub>" + (i + 1) + "</sub></i>" : "<i>t</i>") +
+          " " +
+          mat(v.s.map((x) => [x])),
+      )
+      .join(" + ") +
+    ", parameters \u2260 0</div>";
+  card(
+    "Final Answer",
+    '<div class="res"><p><b>Eigenvalues:</b> ' +
+      evAll.join(", ") +
+      "</p><p><b>Eigenvectors:</b></p>" +
+      EP.map(evecLine).join("") +
+      "<p><b>Dimension of each eigenspace:</b> " +
+      EP.map((e) => "\u03bb " + e.pre + " " + e.ls + ": " + e.vs.length).join(", ") +
+      "</p></div>",
+    1,
+  );
+  LAST =
+    "Matrix A:\n" +
+    A.map((r) => "[" + r.map(fs).join(", ") + "]").join("\n") +
+    "\nEigenvalues: " +
+    evAll.join(", ") +
+    "\nEigenvectors (t \u2260 0):\n" +
+    EP.map(
+      (e) =>
+        "  For \u03bb " +
+        e.pre +
+        " " +
+        e.ls +
+        ": " +
+        e.vs
+          .map(
+            (v, i) =>
+              (e.vs.length > 1 ? "t" + (i + 1) : "t") +
+              "\u00b7[" +
+              v.s.join(", ") +
+              "]\u1d40",
+          )
+          .join(" + "),
+    ).join("\n") +
+    "\nDimension of each eigenspace: " +
+    EP.map((e) => "\u03bb " + e.pre + " " + e.ls + ": " + e.vs.length).join(", ");
+  LASTC = c;
+  LASTA = A;
+  return H.join("");
+}
+
+// ==================================================================
+// SAVE / COPY
+// ==================================================================
+function saveState() {
+  try {
+    localStorage.setItem(
+      SK,
+      JSON.stringify({
+        N,
+        v: [...Array(N * N).keys()].map((i) => document.getElementById("c" + i).value),
+        name: NAME,
+      }),
+    );
+  } catch (e) {}
+}
+async function copyAns() {
+  const t = LAST;
+  try {
+    await navigator.clipboard.writeText(t);
+  } catch (e) {
+    const a = document.createElement("textarea");
+    a.value = t;
+    document.body.appendChild(a);
+    a.select();
+    try {
+      document.execCommand("copy");
+    } catch (_) {}
+    a.remove();
+  }
+  cp.textContent = "Copied \u2713";
+  setTimeout(() => {
+    cp.textContent = "Copy answer";
+  }, 1500);
+}
+
+// ==================================================================
+// PRACTICE MODE
+// Generates random problems and checks your answers.
+// ==================================================================
+const mm = (X, Y) =>
+  X.map((r) => Y[0].map((_, j) => r.reduce((s, x, k) => s + x * Y[k][j], 0)));
+const rnd = (a, b) => a + Math.floor(Math.random() * (b - a + 1));
+const ident = (n) =>
+  Array.from({ length: n }, (_, i) => Array.from({ length: n }, (_, j) => +(i === j)));
+const LV = {
+  easy: { n: [2], rep: 0, lab: "Easy \u00b7 2\u00d72" },
+  med: { n: [2, 3], rep: 0, lab: "Medium \u00b7 2\u00d72 or 3\u00d73" },
+  hard: { n: [3, 4], rep: 1, lab: "Hard \u00b7 repeated eigenvalues" },
+  exact: { n: [2, 3], rep: 0, exact: 1, lab: "Expert \u00b7 irrational / complex" },
+};
+function mixP(A0, n) {
+  const P = ident(n),
+    Pi = ident(n);
+  for (let k = 0; k < 2 * n; k++) {
+    const i = rnd(0, n - 1),
+      j = rnd(0, n - 1),
+      c = rnd(-1, 1);
+    if (i === j || !c) continue;
+    for (let t = 0; t < n; t++) P[j][t] += c * P[i][t];
+    for (let t = 0; t < n; t++) Pi[t][i] -= c * Pi[t][j];
+  }
+  return mm(mm(P, A0), Pi).map((r) => r.map((x) => x + 0));
+}
+function genExpert() {
+  for (let t = 0; t < 3000; t++) {
+    const n = rnd(0, 1) ? 3 : 2,
+      a = rnd(-4, 4),
+      b = rnd(-4, 4),
+      c = rnd(-4, 4),
+      d = rnd(-4, 4),
+      s = a + d,
+      p = a * d - b * c,
+      D = s * s - 4 * p;
+    if (D === 0 || (D > 0 && Number.isInteger(Math.sqrt(D))) || D < 0 !== Math.random() < 0.5)
+      continue;
+    let r = 0,
+      A = [
+        [a, b],
+        [c, d],
+      ];
+    if (n === 3) {
+      r = rnd(-3, 4);
+      A = mixP(
+        [
+          [a, b, 0],
+          [c, d, 0],
+          [0, 0, r],
+        ],
+        3,
+      );
+    }
+    if (Math.max(...A.flat().map(Math.abs)) > 12) continue;
+    const sq = Math.sqrt(Math.abs(D)),
+      evc =
+        D > 0
+          ? [
+              [(s + sq) / 2, 0],
+              [(s - sq) / 2, 0],
+            ]
+          : [
+              [s / 2, sq / 2],
+              [s / 2, -sq / 2],
+            ];
+    if (n === 3) evc.push([r, 0]);
+    return { n, ev: null, evc, A, defect: false, exact: true };
+  }
+  return {
+    n: 2,
+    ev: null,
+    evc: [
+      [1 + Math.SQRT2, 0],
+      [1 - Math.SQRT2, 0],
+    ],
+    A: [
+      [1, 2],
+      [1, 1],
+    ],
+    defect: false,
+    exact: true,
+  };
+}
+function genPractice(lv) {
+  if (lv === "exact") return genExpert();
+  const cfg = LV[lv] || LV.med;
+  for (let tries = 0; tries < 800; tries++) {
+    const n = cfg.n[rnd(0, cfg.n.length - 1)];
+    let ev = [];
+    if (cfg.rep) {
+      const pool = [];
+      while (pool.length < n - 1) {
+        const x = rnd(-3, 4);
+        if (!pool.includes(x)) pool.push(x);
+      }
+      ev = pool.concat(pool[rnd(0, pool.length - 1)]);
+    } else {
+      while (ev.length < n) {
+        const x = rnd(-3, 4);
+        if (!ev.includes(x)) ev.push(x);
+      }
+    }
+    ev.sort((a, b) => a - b);
+    const D = ev.map((x, i) => ev.map((_, j) => (i === j ? x : 0)));
+    let defect = false;
+    if (cfg.rep && Math.random() < 0.5) {
+      const i = ev.findIndex((x, k) => k < n - 1 && x === ev[k + 1]);
+      if (i >= 0) {
+        D[i][i + 1] = 1;
+        defect = true;
+      }
+    }
+    const A = mixP(D, n);
+    if (
+      Math.max(...A.flat().map(Math.abs)) <= 12 &&
+      !A.every((r, i) => r.every((x, j) => i === j || x === 0))
+    )
+      return { n, ev, A, defect };
+  }
+  return {
+    n: 2,
+    ev: [2, 3],
+    A: [
+      [2, 1],
+      [0, 3],
+    ],
+    defect: false,
+  };
+}
+let PR = null,
+  PV = "c",
+  LVL = "med",
+  SC = { ok: 0, tot: 0 };
+try {
+  const t = JSON.parse(localStorage.getItem("eigen-score") || "null");
+  if (t && Number.isFinite(t.ok) && Number.isFinite(t.tot)) SC = t;
+  const l = localStorage.getItem("eigen-level");
+  if (LV[l]) LVL = l;
+} catch (e) {}
+const saveSC = () => {
+  try {
+    localStorage.setItem("eigen-score", JSON.stringify(SC));
+    localStorage.setItem("eigen-level", LVL);
+  } catch (e) {}
+};
+function showView(v) {
+  PV = v;
+  vc.style.display = v === "c" ? "" : "none";
+  vp.style.display = v === "p" ? "" : "none";
+  vh.style.display = v === "h" ? "" : "none";
+  window.scrollTo(0, 0);
+}
+function openPractice() {
+  PR ? showView("p") : showPractice();
+}
+const matchC = (vals, truth) => {
+  const left = truth.slice();
+  let hit = 0;
+  vals.forEach((v) => {
+    const k = left.findIndex(
+      (t) => Math.hypot(t[0] - v[0], t[1] - v[1]) < 1e-3 * (1 + Math.hypot(t[0], t[1])),
+    );
+    if (k >= 0) {
+      left.splice(k, 1);
+      hit++;
+    }
+  });
+  return hit;
+};
+function nxList(t, single) {
+  let ch = t
+    .replace(/[\[\]]/g, " ")
+    .split(/[,;]+/)
+    .map((x) => x.trim())
+    .filter(Boolean);
+  if (
+    ch.length === 1 &&
+    /^[-+]?[\d./]+(\s+[-+]?[\d./]+)+$/.test(ch[0].replace(/\u2212/g, "-"))
+  )
+    ch = ch[0].split(/\s+/);
+  const out = [];
+  for (const c of ch) {
+    const v = evalExpr(c);
+    if (!v || (single && v.length !== 1)) return null;
+    out.push(...v);
+  }
+  return out;
+}
+function showPractice() {
+  PR = genPractice(LVL);
+  PR.done = { v: false, x: false };
+  showView("p");
+  const p = document.getElementById("pcard"),
+    po = document.getElementById("pout");
+  po.innerHTML = "";
+  const AF = PR.A.map((r) => r.map((x) => F(x))),
+    n = PR.n,
+    EXP = !!PR.exact,
+    eqF = (a, b) => a.n === b.n && a.d === b.d;
+  p.innerHTML =
+    '<div class="row">' +
+    Object.keys(LV)
+      .map(
+        (k) =>
+          '<button data-lv="' +
+          k +
+          '" class="' +
+          (k === LVL ? "on" : "") +
+          '">' +
+          LV[k].lab +
+          "</button>",
+      )
+      .join("") +
+    "</div>" +
+    '<div class="row"><b id="psc"></b><button id="prs" style="padding:2px 10px;font-size:.85rem">Reset score</button></div>' +
+    '<p style="margin:6px 0">Find the eigenvalues and an eigenvector of this matrix.</p><div class="sc">A = ' +
+    matF(AF) +
+    "</div>" +
+    '<p style="margin:10px 0 2px"><b>1. Eigenvalues</b> <span class="note">' +
+    (EXP
+      ? "(separate with commas. Exact forms like 1+sqrt(2) or 2i work, use \u00b1 to enter both roots at once, or type decimals to 3 places)"
+      : "(separate with commas; type a repeated eigenvalue as many times as it occurs; fractions like 1/2 are fine)") +
+    "</span></p>" +
+    '<div class="row"><input id="pa" type="text" placeholder="' +
+    (EXP ? "e.g. 1+sqrt(2), 1-sqrt(2), 3" : "e.g. 2, 5") +
+    '"><button id="pc" class="p">Check</button></div><div id="pf"></div>' +
+    '<p style="margin:10px 0 2px"><b>2. An eigenvector</b> <span class="note">(pick any one eigenvalue \u03bb and give a matching eigenvector; any nonzero multiple works)</span></p>' +
+    '<div class="row"><input id="pl" type="text" placeholder="' +
+    (EXP ? "\u03bb = 1+sqrt(2)" : "\u03bb = 3") +
+    '"><input id="pxv" type="text" placeholder="x = ' +
+    (EXP ? "1, 1+sqrt(2)" : "1, 2") +
+    " (" +
+    n +
+    ' numbers)"><button id="pe" class="p">Check</button></div><div id="pg"></div>' +
+    '<div class="row"><button id="ph">Hint</button><button id="ps">Show solution</button><button id="pn">New problem</button></div>';
+  const q = (s) => p.querySelector(s),
+    pf = q("#pf"),
+    pg = q("#pg"),
+    pa = q("#pa"),
+    px = q("#pxv");
+  const upd = () => {
+    q("#psc").textContent =
+      "Score: " + SC.ok + " correct out of " + SC.tot + (SC.tot === 1 ? " check" : " checks");
+  };
+  upd();
+  const tally = (part, good) => {
+    if (PR.done[part]) return;
+    SC.tot++;
+    if (good) {
+      SC.ok++;
+      PR.done[part] = true;
+    }
+    saveSC();
+    upd();
+  };
+  const nums = (t) =>
+    t
+      .replace(/[\[\]()]/g, " ")
+      .split(/[,;\s]+/)
+      .filter(Boolean)
+      .map(parse);
+  p.querySelectorAll("[data-lv]").forEach(
+    (b) =>
+      (b.onclick = () => {
+        LVL = b.dataset.lv;
+        saveSC();
+        showPractice();
+      }),
+  );
+  q("#prs").onclick = () => {
+    SC = { ok: 0, tot: 0 };
+    saveSC();
+    upd();
+  };
+  setTimeout(() => pa.focus(), 0);
+  pa.onkeydown = (e) => {
+    if (e.key === "Enter") {
+      e.stopPropagation();
+      q("#pc").click();
+    }
+  };
+  for (const el of [q("#pl"), px])
+    el.onkeydown = (e) => {
+      if (e.key === "Enter") {
+        e.stopPropagation();
+        q("#pe").click();
+      }
+    };
+  q("#pc").onclick = () => {
+    let hit, cnt;
+    if (EXP) {
+      const vals = nxList(pa.value, false);
+      if (!vals || !vals.length) {
+        pf.innerHTML =
+          '<span class="err">Could not read that. Use numbers, sqrt(2), i and \u00b1, separated by commas.</span>';
+        return;
+      }
+      if (vals.length !== n) {
+        pf.innerHTML =
+          '<span class="err">This matrix is ' +
+          n +
+          "\u00d7" +
+          n +
+          ", so it has " +
+          n +
+          " eigenvalues. Tip: a \u00b1 gives two values at once.</span>";
+        return;
+      }
+      hit = matchC(vals, PR.evc);
+    } else {
+      const vals = nums(pa.value);
+      if (!vals.length || vals.includes(null)) {
+        pf.innerHTML = '<span class="err">Type numbers separated by commas.</span>';
+        return;
+      }
+      if (vals.length !== n) {
+        pf.innerHTML =
+          '<span class="err">This matrix is ' +
+          n +
+          "\u00d7" +
+          n +
+          ", so it has " +
+          n +
+          " eigenvalues (counting repeats).</span>";
+        return;
+      }
+      const left = PR.ev.map((x) => F(x));
+      hit = 0;
+      vals.forEach((v) => {
+        const k = left.findIndex((x) => eqF(x, v));
+        if (k >= 0) {
+          left.splice(k, 1);
+          hit++;
+        }
+      });
+    }
+    tally("v", hit === n);
+    pf.innerHTML =
+      hit === n
+        ? '<span class="ok">Correct! \u2713</span> Now try part 2, or press \u201cShow solution\u201d.'
+        : '<span class="err">' +
+          hit +
+          " of " +
+          n +
+          " correct.</span> Try the Hint, then check again.";
+  };
+  q("#pe").onclick = () => {
+    if (EXP) {
+      const lv = nxList(q("#pl").value.replace(/^\s*[\u03bbl]\s*=/i, ""), true),
+        xv = nxList(px.value.replace(/^\s*x\s*=/i, ""), true);
+      if (!lv || lv.length !== 1) {
+        pg.innerHTML = '<span class="err">Type one eigenvalue \u03bb, like 1+sqrt(2).</span>';
+        return;
+      }
+      if (!xv || xv.length !== n) {
+        pg.innerHTML =
+          '<span class="err">Type the ' +
+          n +
+          " entries of the eigenvector separated by commas.</span>";
+        return;
+      }
+      const ti = PR.evc.findIndex(
+        (t) =>
+          Math.hypot(t[0] - lv[0][0], t[1] - lv[0][1]) < 1e-3 * (1 + Math.hypot(t[0], t[1])),
+      );
+      if (ti < 0) {
+        tally("x", false);
+        pg.innerHTML =
+          '<span class="err">\u03bb = ' +
+          cx(lv[0]) +
+          " is not an eigenvalue of this matrix.</span> Check part 1 first.";
+        return;
+      }
+      if (xv.every((x) => cn(x) < 1e-12)) {
+        pg.innerHTML = '<span class="err">An eigenvector must be nonzero.</span>';
+        return;
+      }
+      const lam = PR.evc[ti],
+        Ax = PR.A.map((r) =>
+          r.reduce((t, a, j) => [t[0] + a * xv[j][0], t[1] + a * xv[j][1]], [0, 0]),
+        ),
+        lx = xv.map((x) => cm(lam, x)),
+        rn = Math.hypot(...Ax.map((a, i) => cn(cs(a, lx[i])))),
+        xn = Math.hypot(...xv.map(cn)),
+        ok = rn < 8e-3 * xn * (1 + cn(lam));
+      tally("x", ok);
+      pg.innerHTML = ok
+        ? '<span class="ok">Correct! \u2713</span> A<b>x</b> = \u03bb<b>x</b> holds (to rounding), so any nonzero multiple of your vector works too.'
+        : '<span class="err">Not quite.</span> A<b>x</b> \u2248 [' +
+          Ax.map(cx).join(", ") +
+          "]<sup>T</sup> but \u03bb<b>x</b> \u2248 [" +
+          lx.map(cx).join(", ") +
+          "]<sup>T</sup>. Solve (\u03bbI \u2212 A)<b>x</b> = <b>0</b> and try again.";
+      return;
+    }
+    const lv = nums(q("#pl").value.replace(/^\s*[\u03bbl]\s*=/i, "")),
+      xv = nums(px.value.replace(/^\s*x\s*=/i, ""));
+    if (lv.length !== 1 || lv[0] === null) {
+      pg.innerHTML = '<span class="err">Type one eigenvalue \u03bb, like 3 or 1/2.</span>';
+      return;
+    }
+    if (!xv.length || xv.includes(null) || xv.length !== n) {
+      pg.innerHTML =
+        '<span class="err">Type the ' +
+        n +
+        " entries of the eigenvector separated by commas.</span>";
+      return;
+    }
+    const l = lv[0];
+    if (!PR.ev.some((e) => eqF(F(e), l))) {
+      tally("x", false);
+      pg.innerHTML =
+        '<span class="err">\u03bb = ' +
+        fs(l) +
+        " is not an eigenvalue of this matrix.</span> Check part 1 first.";
+      return;
+    }
+    if (xv.every(z)) {
+      pg.innerHTML = '<span class="err">An eigenvector must be nonzero.</span>';
+      return;
+    }
+    const Ax = AF.map((r) => r.reduce((t, a, j) => add(t, mul(a, xv[j])), F(0))),
+      lx = xv.map((a) => mul(l, a)),
+      ok = Ax.every((a, i) => eqF(a, lx[i]));
+    tally("x", ok);
+    pg.innerHTML = ok
+      ? '<span class="ok">Correct! \u2713</span> A<b>x</b> = \u03bb<b>x</b> holds, so any nonzero multiple of your vector works too.'
+      : '<span class="err">Not quite.</span> A<b>x</b> = [' +
+        Ax.map(fs).join(", ") +
+        "]<sup>T</sup> but \u03bb<b>x</b> = [" +
+        lx.map(fs).join(", ") +
+        "]<sup>T</sup>. Solve (\u03bbI \u2212 A)<b>x</b> = <b>0</b> and try again.";
+  };
+  q("#ph").onclick = () => {
+    let tr = F(0);
+    AF.forEach((r, i) => (tr = add(tr, r[i])));
+    pf.innerHTML =
+      '<span class="note">Hint: the eigenvalues add up to the trace (' +
+      fs(tr) +
+      ") and multiply to det(A) (" +
+      fs(detF(AF)) +
+      "). Or solve det(\u03bbI \u2212 A) = 0" +
+      (EXP
+        ? ", then use the quadratic formula on the factor that does not split into whole numbers (negative discriminant means complex roots)"
+        : "") +
+      ". For an eigenvector, row-reduce (\u03bbI \u2212 A)<b>x</b> = <b>0</b>.</span>";
+  };
+  q("#ps").onclick = () => {
+    const keep = LAST,
+      keepEP = LASTEP,
+      h = solve(AF);
+    LAST = keep;
+    LASTEP = keepEP;
+    po.innerHTML =
+      '<div class="row noprint"><button id="pca">Collapse steps</button><button id="pea">Expand all</button></div>' +
+      h;
+    initViz(po);
+    const ds = () => [...po.querySelectorAll("details")];
+    po.querySelector("#pca").onclick = () => ds().forEach((d, i) => (d.open = i === 0));
+    po.querySelector("#pea").onclick = () => ds().forEach((d) => (d.open = true));
+    if (po.scrollIntoView) po.scrollIntoView({ behavior: "smooth" });
+  };
+  q("#pn").onclick = showPractice;
+}
+
+// ==================================================================
+// MATRIX INPUT GRID
+// Building the grid, resizing (keeps your numbers), keyboard navigation,
+// pasting a matrix, and the Clear button.
+// ==================================================================
+const MAXN = 10;
+// Current grid values as rows of strings (uses the size the grid was last built at).
+function readGrid() {
+  const g = document.getElementById("grid"),
+    n = +g.dataset.n || 0,
+    o = [];
+  for (let i = 0; i < n; i++) {
+    const r = [];
+    for (let j = 0; j < n; j++) {
+      const e = document.getElementById("c" + (i * n + j));
+      r.push(e ? e.value : "");
+    }
+    o.push(r);
+  }
+  return o;
+}
+function build(keep) {
+  const g = document.getElementById("grid"),
+    old = keep ? readGrid() : null;
+  g.className = "grid" + (N > 3 ? " g" + N : "");
+  g.style.gridTemplateColumns = "repeat(" + N + ",auto)";
+  g.innerHTML = "";
+  g.dataset.n = N;
+  for (let i = 0; i < N * N; i++) {
+    const e = document.createElement("input");
+    e.type = "text";
+    e.inputMode = "text";
+    e.value = "";
+    e.placeholder = "0";
+    e.id = "c" + i;
+    e.autocomplete = "off";
+    e.setAttribute(
+      "aria-label",
+      "Row " + (Math.floor(i / N) + 1) + " column " + ((i % N) + 1),
+    );
+    e.onfocus = () => e.select();
+    e.oninput = () => {
+      e.classList.remove("bad");
+      saveState();
+    };
+    e.onkeydown = (ev) => cellKey(ev, i);
+    e.onpaste = (ev) => cellPaste(ev, i);
+    g.appendChild(e);
+  }
+  if (old)
+    old.forEach((r, i) =>
+      r.forEach((v, j) => {
+        if (i < N && j < N) document.getElementById("c" + (i * N + j)).value = v;
+      }),
+    );
+  [2, 3, 4, 5].forEach(
+    (k) => (document.getElementById("b" + k).className = N === k ? "on" : ""),
+  );
+  const bc = document.getElementById("bc");
+  bc.value = N > 5 ? String(N) : "";
+  bc.className = N > 5 ? "on" : "";
+}
+function setM(rows) {
+  N = rows.length;
+  build();
+  rows.flat().forEach((v, i) => (document.getElementById("c" + i).value = v));
+  saveState();
+}
+function resize(k) {
+  if (k === N) return;
+  N = k;
+  build(true);
+  saveState();
+}
+const focusCell = (i) => {
+  const e = document.getElementById("c" + i);
+  if (e) {
+    e.focus();
+    e.select();
+  }
+};
+let gmT;
+const gmsg = (t, bad) => {
+  const m = document.getElementById("gmsg");
+  m.textContent = t;
+  m.className = "note" + (bad ? " err" : "");
+  clearTimeout(gmT);
+  if (t && !bad)
+    gmT = setTimeout(() => {
+      m.textContent = "";
+    }, 4000);
+};
+// Arrow keys move between cells; Enter = next cell (solve on the last); Shift+Enter = back; Ctrl/Cmd+Enter = solve.
+function cellKey(ev, i) {
+  const r = Math.floor(i / N),
+    c = i % N,
+    el = ev.target,
+    len = el.value.length,
+    s = el.selectionStart,
+    e = el.selectionEnd,
+    all = s === 0 && e === len;
+  let t = -1;
+  switch (ev.key) {
+    case "Enter":
+      ev.preventDefault();
+      if (ev.ctrlKey || ev.metaKey || (!ev.shiftKey && i === N * N - 1)) {
+        run();
+        return;
+      }
+      t = ev.shiftKey ? i - 1 : i + 1;
+      break;
+    case "ArrowUp":
+      ev.preventDefault();
+      t = r > 0 ? i - N : -1;
+      break;
+    case "ArrowDown":
+      ev.preventDefault();
+      t = r < N - 1 ? i + N : -1;
+      break;
+    case "ArrowLeft":
+      if (all || (s === 0 && e === 0)) t = i - 1;
+      break;
+    case "ArrowRight":
+      if (all || (s === len && e === len)) t = i + 1;
+      break;
+    default:
+      return;
+  }
+  if (t >= 0 && t < N * N) {
+    ev.preventDefault();
+    focusCell(t);
+  }
+}
+// Turn pasted text (Excel/Sheets tabs, spaces, commas, [[1,2],[3,4]], 1 2; 3 4, LaTeX &/\\) into rows of strings.
+function parseMatrixText(t) {
+  let s = String(t || "")
+    .replace(/\r/g, "")
+    .replace(/[−–—]/g, "-")
+    .replace(/\\(begin|end)\{[a-zA-Z*]*\}/g, " ");
+  s = s
+    .replace(/\\\\/g, "\n")
+    .replace(/&/g, "\t")
+    .replace(/\]\s*[,;]?\s*\[/g, "\n")
+    .replace(/;/g, "\n")
+    .replace(/[\[\]{}()|]/g, " ");
+  return s
+    .split("\n")
+    .map((l) => l.trim())
+    .filter(Boolean)
+    .map((l) =>
+      l.includes("\t")
+        ? l.split("\t").map((x) => x.trim().replace(/,$/, ""))
+        : l.split(/[\s,]+/).filter(Boolean),
+    )
+    .filter((r) => r.length);
+}
+const okNum = (x) => {
+  if (x.trim() === "") return true;
+  try {
+    return !!parse(x);
+  } catch (e) {
+    return false;
+  }
+};
+const squareOf = (n) => {
+  const k = Math.round(Math.sqrt(n));
+  return k * k === n ? k : 0;
+};
+// A single row holding k² numbers is read as k rows of k.
+const reshape = (rows) => {
+  if (rows.length === 1) {
+    const k = squareOf(rows[0].length);
+    if (k >= 2 && k <= MAXN)
+      return [...Array(k)].map((_, i) => rows[0].slice(i * k, i * k + k));
+  }
+  return rows;
+};
+const badTok = (rows) => {
+  for (let i = 0; i < rows.length; i++)
+    for (let j = 0; j < rows[i].length; j++)
+      if (!okNum(rows[i][j]))
+        return '"' + rows[i][j] + '" (row ' + (i + 1) + ") is not a number.";
+  return "";
+};
+function cellPaste(ev, i) {
+  const t = (ev.clipboardData || window.clipboardData).getData("text");
+  let rows = parseMatrixText(t);
+  if (!rows.length || (rows.length === 1 && rows[0].length === 1)) return; // one value: normal paste
+  ev.preventDefault();
+  rows = reshape(rows);
+  const b = badTok(rows);
+  if (b) {
+    gmsg("Could not paste: " + b, 1);
+    return;
+  }
+  const h = rows.length,
+    w = Math.max(...rows.map((r) => r.length));
+  if (h === w && rows.every((r) => r.length === w)) {
+    if (h > MAXN) {
+      gmsg(
+        "That matrix is " +
+          h +
+          "×" +
+          h +
+          ". The largest size here is " +
+          MAXN +
+          "×" +
+          MAXN +
+          ".",
+        1,
+      );
+      return;
+    }
+    setM(rows);
+    clearOut();
+    gmsg("Pasted a " + h + "×" + h + " matrix.");
+    focusCell(0);
+    return;
+  }
+  // Rectangular block: fill from this cell, growing the grid if needed.
+  const r0 = Math.floor(i / N),
+    c0 = i % N,
+    need = Math.max(N, r0 + h, c0 + w);
+  if (need > MAXN) {
+    gmsg(
+      "That block (" +
+        h +
+        " rows × " +
+        w +
+        " columns) does not fit from this cell. The largest size here is " +
+        MAXN +
+        "×" +
+        MAXN +
+        ".",
+      1,
+    );
+    return;
+  }
+  let R = r0,
+    C = c0;
+  if (need > N) {
+    N = need;
+    build(true);
+  }
+  rows.forEach((r, a) =>
+    r.forEach((v, b2) => {
+      const e = document.getElementById("c" + ((R + a) * N + C + b2));
+      if (e) {
+        e.value = v;
+        e.classList.remove("bad");
+      }
+    }),
+  );
+  saveState();
+  gmsg(
+    "Pasted " +
+      h +
+      " row" +
+      (h > 1 ? "s" : "") +
+      " × " +
+      w +
+      " column" +
+      (w > 1 ? "s" : "") +
+      " starting at row " +
+      (R + 1) +
+      ", column " +
+      (C + 1) +
+      ".",
+  );
+}
+function clearOut() {
+  document.getElementById("out").innerHTML = EMPTY;
+  LAST = "";
+}
+function clearAll() {
+  for (let k = 0; k < N * N; k++) {
+    const e = document.getElementById("c" + k);
+    e.value = "";
+    e.classList.remove("bad");
+  }
+  clearOut();
+  saveState();
+  focusCell(0);
+  gmsg("Cleared.");
+}
+function setPaste(o) {
+  const p = document.getElementById("pp");
+  p.hidden = !o;
+  pt.setAttribute("aria-expanded", o);
+  pt.className = o ? "on" : "";
+  pmsg.textContent = "";
+  pmsg.className = "note";
+  if (o) {
+    pta.focus();
+    pta.select();
+  }
+}
+function usePaste() {
+  let rows = parseMatrixText(pta.value);
+  const say = (t) => {
+    pmsg.textContent = t;
+    pmsg.className = "note err";
+  };
+  if (!rows.length) {
+    say("Paste or type a matrix first.");
+    return;
+  }
+  rows = reshape(rows);
+  const b = badTok(rows);
+  if (b) {
+    say(b);
+    return;
+  }
+  const h = rows.length,
+    w0 = rows[0].length,
+    odd = rows.findIndex((r) => r.length !== w0);
+  if (odd >= 0) {
+    say(
+      "Row " + (odd + 1) + " has " + rows[odd].length + " numbers but row 1 has " + w0 + ".",
+    );
+    return;
+  }
+  if (h !== w0) {
+    say(
+      "That is " +
+        h +
+        " row" +
+        (h > 1 ? "s" : "") +
+        " × " +
+        w0 +
+        " column" +
+        (w0 > 1 ? "s" : "") +
+        ". Eigenvalues need a square matrix.",
+    );
+    return;
+  }
+  if (h < 2 || h > MAXN) {
+    say("Use a size from 2×2 to " + MAXN + "×" + MAXN + ".");
+    return;
+  }
+  setM(rows);
+  clearOut();
+  setPaste(false);
+  gmsg("Pasted a " + h + "×" + h + " matrix. Press Solve when ready.");
+  focusCell(0);
+}
+
+
+// ==================================================================
+// HISTORY: the last 20 solved matrices, kept in this browser
+// ==================================================================
+let LASTC = null,
+  LASTA = null;
+const escH = (t) => String(t).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/"/g, "&quot;");
+const HK = "eigen-history";
+const histGet = () => {
+  try {
+    const h = JSON.parse(localStorage.getItem(HK) || "[]");
+    return Array.isArray(h) ? h : [];
+  } catch (e) {
+    return [];
+  }
+};
+const histSet = (h) => {
+  try {
+    localStorage.setItem(HK, JSON.stringify(h));
+  } catch (e) {}
+};
+function addHist(A) {
+  if (!LASTC) return;
+  const rows = A.map((r) => r.map(fs));
+  const key = JSON.stringify(rows);
+  const ev = ((LAST.match(/Eigenvalues: (.*)/) || [])[1] || "").replace(/<[^>]*>/g, "");
+  const h = histGet().filter((e) => JSON.stringify(e.rows) !== key);
+  h.unshift({ rows, ev, name: NAME, t: Date.now() });
+  histSet(h.slice(0, 20));
+  if (PV === "h") renderHist();
+}
+function renderHist() {
+  const hp = document.getElementById("hp"),
+    h = histGet();
+  hp.innerHTML = h.length
+    ? '<p class="note">Your last 20 solved matrices. They are saved on this computer, so they are still here after you close the app. Click one to open and solve it again.</p>' + h
+        .map(
+          (e, i) =>
+            '<div class="hi"><button class="go" data-i="' + i + '">' +
+            e.rows.length + "×" + e.rows.length + "  [" +
+            escH(e.rows.map((r) => r.join(" ")).join("; ")) + "]" +
+            "<small>" + (e.name ? escH(e.name) + " · " : "") +
+            (e.ev ? "λ = " + escH(e.ev) : "") + " · " +
+            new Date(e.t).toLocaleString([], { dateStyle: "short", timeStyle: "short" }) +
+            '</small></button><button class="dl" data-i="' + i + '" aria-label="Delete">✕</button></div>',
+        )
+        .join("") + '<div class="row"><button id="hclr">Clear history</button></div>'
+    : '<p class="note">Nothing yet. Matrices you solve will appear here.</p>';
+  hp.querySelectorAll(".go").forEach(
+    (b) =>
+      (b.onclick = () => {
+        const e = histGet()[+b.dataset.i];
+        if (!e) return;
+        showView("c");
+        setM(e.rows);
+        NAME = e.name || NAME;
+        run();
+      }),
+  );
+  hp.querySelectorAll(".dl").forEach(
+    (b) =>
+      (b.onclick = () => {
+        const h2 = histGet();
+        h2.splice(+b.dataset.i, 1);
+        histSet(h2);
+        renderHist();
+      }),
+  );
+  const c = document.getElementById("hclr");
+  if (c)
+    c.onclick = () => {
+      histSet([]);
+      renderHist();
+    };
+}
+const openHist = () => {
+  showView("h");
+  renderHist();
+};
+document.getElementById("hm").onclick = openHist;
+document.getElementById("hbk").onclick = () => showView("c");
+
+
+// ==================================================================
+// REVEAL STEP BY STEP: show one card at a time ("Final Answer" last)
+// ==================================================================
+let REV = false;
+try {
+  REV = localStorage.getItem("eg-rev") === "1";
+} catch (e) {}
+function setupReveal(out) {
+  const b = document.getElementById("rvb");
+  const cards = [...out.querySelectorAll(":scope > details.card")].filter((d) => d.id !== "ck");
+  if (!b || !cards.length) return;
+  const fin = cards.find((d) => /^Final Answer/.test(d.textContent));
+  const order = cards.filter((d) => d !== fin).concat(fin ? [fin] : []);
+  const ck = document.getElementById("ck");
+  const bar = document.createElement("div");
+  bar.className = "row noprint rvbar";
+  bar.innerHTML = '<button class="p" id="rvn">Next step ▸</button><button id="rva">Show all</button><button id="rvs">Start over</button>';
+  out.appendChild(bar);
+  let k = 1;
+  const apply = (scroll) => {
+    order.forEach((d, i) => d.classList.toggle("hid", REV && i >= k));
+    if (ck) ck.classList.toggle("hid", REV && k < order.length);
+    bar.hidden = !REV;
+    b.classList.toggle("on", REV);
+    b.textContent = REV ? "Show all steps" : "Reveal step by step";
+    if (!REV) return;
+    const n = bar.querySelector("#rvn");
+    n.disabled = k >= order.length;
+    n.textContent = k >= order.length ? "All " + order.length + " steps shown" : "Next step ▸  (" + k + " of " + order.length + " shown)";
+    (k >= order.length ? out.lastElementChild : order[k - 1]).after(bar);
+    if (scroll) order[k - 1].scrollIntoView({ block: "nearest", behavior: "smooth" });
+  };
+  b.onclick = () => {
+    REV = !REV;
+    try {
+      localStorage.setItem("eg-rev", REV ? "1" : "0");
+    } catch (e) {}
+    k = 1;
+    apply(false);
+  };
+  bar.querySelector("#rvn").onclick = () => {
+    k = Math.min(k + 1, order.length);
+    apply(true);
+  };
+  bar.querySelector("#rva").onclick = () => {
+    k = order.length;
+    apply(true);
+  };
+  bar.querySelector("#rvs").onclick = () => {
+    k = 1;
+    apply(false);
+    window.scrollTo({ top: out.offsetTop - 10, behavior: "smooth" });
+  };
+  apply(false);
+}
+
+// ==================================================================
+// CHECK MY WORK: type your own answer and see which step went wrong
+// ==================================================================
+// Reads things like (λ-1)(λ-2), x^2 - 3x + 2, 1/2x^2 + 3 into fraction coefficients (highest power first).
+function polyParse(str) {
+  let s = str.replace(/−|–/g, "-").replace(/[·×]/g, "*").replace(/²/g, "^2").replace(/³/g, "^3");
+  s = s.replace(/\s+/g, "").replace(/[λxXtTlL]/g, "x");
+  let i = 0;
+  const P = (a, b) => {
+    const r = Array(a.length + b.length - 1).fill(0).map(() => F(0));
+    a.forEach((x, p) => b.forEach((y, q) => (r[p + q] = add(r[p + q], mul(x, y)))));
+    return r;
+  };
+  const S = (a, b, plus) => {
+    const r = [];
+    for (let k = 0; k < Math.max(a.length, b.length); k++)
+      r.push((plus ? add : sub)(a[k] || F(0), b[k] || F(0)));
+    return r;
+  };
+  const num = () => {
+    const m = /^\d*\.?\d+/.exec(s.slice(i));
+    if (!m) return null;
+    i += m[0].length;
+    return parse(m[0]);
+  };
+  const atom = () => {
+    let t;
+    if (s[i] === "x") {
+      i++;
+      t = [F(0), F(1)];
+    } else if (s[i] === "(") {
+      i++;
+      t = expr();
+      if (s[i++] !== ")") throw 0;
+    } else {
+      const v = num();
+      if (!v) throw 0;
+      t = [v];
+    }
+    if (s[i] === "^") {
+      i++;
+      const e = num();
+      if (!e || e.d !== 1 || e.n > 12) throw 0;
+      let r = [F(1)];
+      for (let k = 0; k < e.n; k++) r = P(r, t);
+      t = r;
+    }
+    return t;
+  };
+  const unary = () => {
+    let sg = 1;
+    while (s[i] === "-" || s[i] === "+") if (s[i++] === "-") sg = -sg;
+    const t = atom();
+    return sg < 0 ? t.map(neg) : t;
+  };
+  const term = () => {
+    let t = unary();
+    for (;;) {
+      const c = s[i];
+      if (c === "*") {
+        i++;
+        t = P(t, unary());
+      } else if (c === "/") {
+        i++;
+        const d = num();
+        if (!d || z(d)) throw 0;
+        t = t.map((x) => div(x, d));
+      } else if (c === "(" || c === "x" || (c >= "0" && c <= "9") || c === ".") t = P(t, atom());
+      else return t;
+    }
+  };
+  const expr = () => {
+    let t = term();
+    while (s[i] === "+" || s[i] === "-") {
+      const o = s[i++];
+      t = S(t, term(), o === "+");
+    }
+    return t;
+  };
+  const r = expr();
+  if (i !== s.length) throw 0;
+  while (r.length > 1 && z(r[r.length - 1])) r.pop();
+  return r.reverse();
+}
+const sameP = (a, b) => a.length === b.length && a.every((x, i) => x.n === b[i].n && x.d === b[i].d);
+const sdiv = (p, r) => {
+  const q = [];
+  let acc = F(0);
+  for (let i = 0; i < p.length - 1; i++) {
+    acc = add(mul(acc, r), p[i]);
+    q.push(acc);
+  }
+  return q;
+};
+const CK = (good, html) => ({ good, html });
+
+function checkPoly(str, c) {
+  let t = str.trim();
+  if (!t) return CK(false, "Type your characteristic polynomial first.");
+  const parts = t.split("=");
+  if (parts.length > 1)
+    t = parts.find((q) => !/^\s*(det|p)\(/i.test(q) && q.trim() !== "0") || parts[0];
+  let u;
+  try {
+    u = polyParse(t);
+  } catch (e) {
+    return CK(false, "I couldn't read that. Try something like λ^2 - 3λ + 2 or (λ-1)(λ-2). (x or t work in place of λ.)");
+  }
+  const n = c.length - 1;
+  if (sameP(u, c)) return CK(true, "✓ Correct. That is det(λI − A) (Steps 2–3).");
+  if (sameP(u, c.map(neg)))
+    return CK(true, "✓ Correct up to sign. That is det(A − λI). The course uses det(λI − A), which starts with +λ<sup>" + n + "</sup>.");
+  const bad = [];
+  if (u.length - 1 !== n)
+    return CK(false, "✗ Check <b>Step 2–3</b>: A is " + n + "×" + n + ", so det(λI − A) must have degree " + n + ", but yours has degree " + (u.length - 1) + ". Did a factor get dropped or counted twice?");
+  if (!(u[0].n === 1 && u[0].d === 1)) return CK(false, "✗ The λ<sup>" + n + "</sup> coefficient of det(λI − A) should be 1. Check the sign convention (λI − A, not A − λI).");
+  for (let k = 1; k <= n; k++) {
+    if (u[k].n === c[k].n && u[k].d === c[k].d) continue;
+    const pw = n - k;
+    bad.push(
+      k === 1
+        ? "the <b>λ<sup>" + (n - 1) + "</sup> term</b> (it should be −trace; re-add the diagonal of A)"
+        : k === n
+          ? "the <b>constant term</b> (it should be (−1)<sup>" + n + "</sup>·det(A); recheck the determinant)"
+          : "the <b>λ" + (pw > 1 ? "<sup>" + pw + "</sup>" : "") + " term</b> (" + (n === 3 && k === 2 ? "sum of the 2×2 principal minors" : "E<sub>" + k + "</sub>, a sum of " + k + "×" + k + " principal minors") + ")",
+    );
+  }
+  return CK(false, "✗ Not quite. The error is in " + bad.join(", and in ") + ". Compare with <b>Step 3</b> above, then try again.");
+}
+
+function checkEig(str, c) {
+  const toks = str.replace(/[λl]\s*[\d₀-₉]*\s*=/gi, " ").split(/[,;\s]+/).filter(Boolean);
+  if (!toks.length) return CK(false, "Type your eigenvalues first, separated by commas. Repeat a value for multiplicity, e.g. 2, 2, 5.");
+  let p = c.slice();
+  const msg = [];
+  let allOk = true;
+  for (const tk of toks) {
+    const r = parse(tk);
+    if (!r) {
+      msg.push("I couldn't read “" + escH(tk) + "”. Use integers, fractions like 1/2, or decimals (for √ or i, compare with Step 4 by hand).");
+      allOk = false;
+      continue;
+    }
+    try {
+      if (isRoot(p, r)) {
+        p = sdiv(p, r);
+        continue;
+      }
+      allOk = false;
+      if (isRoot(c, r))
+        msg.push("λ = " + fs(r) + " is an eigenvalue, but you listed it more times than its multiplicity.");
+      else
+        msg.push("λ = " + fs(r) + " is <b>not</b> an eigenvalue: det(" + fs(r) + "I − A) = " + fs(ev(c, r)) + " ≠ 0. Recheck <b>Step 4</b>, or Step 3 if several are wrong.");
+    } catch (e) {
+      msg.push("Numbers too large to check for " + escH(tk) + ".");
+      allOk = false;
+    }
+  }
+  if (p.length > 1) {
+    allOk = false;
+    const more = ratRoots(p).roots.length;
+    msg.push(
+      more
+        ? "You are missing " + (p.length - 1) + " eigenvalue(s) (count each with its multiplicity). Total should be " + (c.length - 1) + "."
+        : "The remaining " + (p.length - 1) + " eigenvalue(s) are not rational (irrational or complex). See <b>Step 4</b> for their exact form.",
+    );
+  }
+  return allOk ? CK(true, "✓ Correct. Those are all the eigenvalues with the right multiplicities.") : CK(false, "✗ " + msg.join("<br>"));
+}
+
+function checkVec(lstr, vstr, A, c) {
+  const n = A.length;
+  const l = parse(lstr.replace(/^\s*[λl]\s*=/i, ""));
+  if (!l) return CK(false, "Type the eigenvalue λ first (a number or fraction).");
+  const tk = vstr.replace(/[\[\]()ᵀT^]/g, " ").split(/[,;\s]+/).filter(Boolean);
+  const v = tk.map(parse);
+  if (v.length !== n || v.some((x) => !x)) return CK(false, "Type " + n + " numbers for the vector, e.g. 1, -2, 1.");
+  try {
+    if (!isRoot(c, l)) return CK(false, "✗ λ = " + fs(l) + " isn't an eigenvalue of A, so no eigenvector exists for it. Fix <b>Step 4</b> first.");
+    if (v.every(z)) return CK(false, "✗ The zero vector is never an eigenvector. Eigenvectors must be nonzero.");
+    const Av = A.map((r) => r.reduce((s, x, j) => add(s, mul(x, v[j])), F(0)));
+    const bad = Av.findIndex((x, i) => { const y = mul(l, v[i]); return x.n !== y.n || x.d !== y.d; });
+    if (bad >= 0)
+      return CK(false, "✗ Not an eigenvector. Row " + (bad + 1) + ": (Av)<sub>" + (bad + 1) + "</sub> = " + fs(Av[bad]) + " but λv<sub>" + (bad + 1) + "</sub> = " + fs(mul(l, v[bad])) + ". Check the row reduction of (λI − A) and the null-space step.");
+    const M = A.map((r, i) => r.map((x, j) => (i === j ? sub(l, x) : neg(x))));
+    const { R, piv } = rref(M);
+    const d = n - piv.length;
+    return CK(true, "✓ Av = λv holds, so this is a valid eigenvector for λ = " + fs(l) + "." + (d > 1 ? " This eigenspace has dimension " + d + ", so you need " + d + " independent vectors." : ""));
+  } catch (e) {
+    return CK(false, "Numbers too large to check exactly.");
+  }
+}
+
+function addCheck(out) {
+  if (!LASTC) return;
+  const c = LASTC,
+    A = LASTA,
+    n = A.length;
+  const d = document.createElement("details");
+  d.className = "card noprint";
+  d.id = "ck";
+  d.innerHTML =
+    "<summary>Check my work</summary>" +
+    '<p class="note">Solve it on paper first, then type your answers. I will tell you whether each is right and which step to recheck. The λ key inserts λ in the polynomial and eigenvalue boxes. In the polynomial you can also just type x.</p>' +
+    '<div class="ckr"><label for="ckp"><b>1. Characteristic polynomial</b></label><div class="row"><input id="ckp" class="ci" placeholder="e.g. λ^2 - 3λ + 2  or  (λ-1)(λ-2)" autocomplete="off"><button type="button" id="ckk" aria-label="Insert λ" title="Insert λ">λ</button><button id="ckpb">Check</button></div><div id="ckpr" role="status"></div></div>' +
+    '<div class="ckr"><label for="cke"><b>2. Eigenvalues</b></label><div class="row"><input id="cke" class="ci" placeholder="e.g. 2, 2, 5   or   λ1 = 2, λ2 = 5" autocomplete="off"><button type="button" id="ckk2" aria-label="Insert λ" title="Insert λ">λ</button><button id="ckeb">Check</button></div><div id="cker" role="status"></div></div>' +
+    '<div class="ckr"><b>3. An eigenvector</b><div class="row"><input id="ckl" class="ci" style="max-width:110px" placeholder="λ ="  autocomplete="off"><button type="button" id="ckk3" aria-label="Insert λ" title="Insert λ">λ</button><input id="ckv" class="ci" placeholder="vector, e.g. 1, -2, 1" autocomplete="off"><button id="ckvb">Check</button></div><div id="ckvr" role="status"></div></div>';
+  out.appendChild(d);
+  const bind = (inp, btn, res, fn) => {
+    const go = () => {
+      const r = fn();
+      res.innerHTML = '<div class="res"><span class="' + (r.good ? "ok" : "err") + '">' + r.html + "</span></div>";
+    };
+    document.getElementById(btn).onclick = go;
+    inp.forEach((id) =>
+      document.getElementById(id).addEventListener("keydown", (e) => {
+        if (e.key === "Enter") {
+          e.stopPropagation();
+          e.preventDefault();
+          go();
+        }
+      }),
+    );
+  };
+  const g = (id) => document.getElementById(id);
+  const lamKey = (btn, inp) => {
+    const el = g(inp);
+    g(btn).onmousedown = (e) => e.preventDefault();
+    g(btn).onclick = () => {
+      const a = el.selectionStart ?? el.value.length,
+        b = el.selectionEnd ?? a;
+      el.value = el.value.slice(0, a) + "λ" + el.value.slice(b);
+      el.focus();
+      el.setSelectionRange(a + 1, a + 1);
+    };
+  };
+  lamKey("ckk", "ckp");
+  lamKey("ckk2", "cke");
+  lamKey("ckk3", "ckl");
+  bind(["ckp"], "ckpb", g("ckpr"), () => checkPoly(g("ckp").value, c));
+  bind(["cke"], "ckeb", g("cker"), () => checkEig(g("cke").value, c));
+  bind(["ckl", "ckv"], "ckvb", g("ckvr"), () => checkVec(g("ckl").value, g("ckv").value, A, c));
+}
+
+
+// ==================================================================
+// DOWNLOAD WORD: saves the solution as SURNAME-4EIGEN.doc (opens in Word)
+// ==================================================================
+function exportWord(out) {
+  const root = out.cloneNode(true);
+  root.querySelectorAll(".noprint,.rvbar,#ck,script,svg,canvas,input,button,.viz").forEach((e) => e.remove());
+  // Word has no <details>, so turn each one into a heading plus its content
+  for (let ds; (ds = root.querySelector("details")); ) {
+    const sm = ds.querySelector(":scope > summary");
+    const isCard = ds.classList.contains("card");
+    const box = document.createElement("div");
+    const h = document.createElement(isCard ? "h3" : "p");
+    h.innerHTML = sm ? sm.innerHTML : "";
+    if (!isCard) h.style.fontWeight = "bold";
+    box.appendChild(h);
+    [...ds.childNodes].forEach((c) => {
+      if (c !== sm) box.appendChild(c);
+    });
+    ds.replaceWith(box);
+  }
+  // put the Final Answer last, like a written solution
+  const fin = [...root.querySelectorAll("h3")].find((h) => /^Final Answer/.test(h.textContent));
+  if (fin && fin.parentNode.parentNode === root) root.appendChild(fin.parentNode);
+  const nm = (NAME || "").trim();
+  const css =
+    "body{font-family:Calibri,Arial,sans-serif;font-size:12pt}" +
+    "h2{font-size:16pt}h3{font-size:13pt;color:#1f3a93;margin:14pt 0 4pt}" +
+    "table.m{border-collapse:collapse;border-left:2px solid #000;border-right:2px solid #000;margin:2pt 6pt}" +
+    "table.m td{padding:1pt 8pt;text-align:center;white-space:nowrap}" +
+    ".res{background:#eef1ff;padding:6pt}.note{color:#555;font-size:10.5pt}" +
+    ".ok{color:#0a7a4b}.err{color:#c00}.op{color:#1f3a93}td.pv{background:#1f3a93;color:#fff}";
+  const html =
+    '<html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:w="urn:schemas-microsoft-com:office:word" xmlns="http://www.w3.org/TR/REC-html40"><head><meta charset="utf-8"><title>Eigenvalues and Eigenvectors</title><style>' +
+    css +
+    "</style></head><body><h2>Eigenvalues and Eigenvectors</h2>" +
+    root.innerHTML +
+    '<p style="text-align:right;margin-top:48pt">______________________________<br>' +
+    (nm ? "<b>" + escH(nm) + "</b><br>" : "") +
+    "Printed name and signature</p></body></html>";
+  const file = (nm || "SURNAME").replace(/[\\/:*?"<>|]+/g, "").replace(/\s+/g, "-") + "-4EIGEN.doc";
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(new Blob(["\ufeff", html], { type: "application/msword" }));
+  a.download = file;
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+  setTimeout(() => URL.revokeObjectURL(a.href), 3000);
+  const b = document.getElementById("wd");
+  if (b) {
+    b.textContent = "Downloaded ✓";
+    setTimeout(() => (b.textContent = "Download Word"), 1800);
+  }
+}
+
+// ==================================================================
+// SOLVE BUTTON: read the grid, check it, show the solution
+// ==================================================================
+const LIM = () => (N >= 4 ? 99 : 1000);
+function run() {
+  const out = document.getElementById("out");
+  const A = [];
+  const cell = (i, j) => document.getElementById("c" + (i * N + j));
+  document.querySelectorAll("#grid input.bad").forEach((e) => e.classList.remove("bad"));
+  const bad = (i, j, msg) => {
+    const e = cell(i, j);
+    e.classList.add("bad");
+    out.innerHTML = '<div class="card err">' + msg + "</div>";
+    e.focus();
+  };
+  if (
+    [...Array(N * N).keys()].every(
+      (k) => document.getElementById("c" + k).value.trim() === "",
+    )
+  ) {
+    out.innerHTML =
+      '<div class="card err">Type your matrix first. Blank cells count as 0, so for a diagonal matrix you only need to type the diagonal.</div>';
+    document.getElementById("c0").focus();
+    return;
+  }
+  for (let i = 0; i < N; i++) {
+    const r = [];
+    for (let j = 0; j < N; j++) {
+      const raw = cell(i, j).value,
+        v = raw.trim() === "" ? F(0) : parse(raw);
+      if (!v) {
+        bad(
+          i,
+          j,
+          "Row " +
+            (i + 1) +
+            ", column " +
+            (j + 1) +
+            " is not a number. Use something like 3, \u22122, 0.5 or 1/2.",
+        );
+        return;
+      }
+      if (Math.abs(v.n) > LIM() || v.d > LIM()) {
+        bad(
+          i,
+          j,
+          "Row " +
+            (i + 1) +
+            ", column " +
+            (j + 1) +
+            ": please use numbers up to " +
+            LIM() +
+            " so the answer stays exact.",
+        );
+        return;
+      }
+      r.push(v);
+    }
+    A.push(r);
+  }
+  LASTC = null;
+  const esc = (s) => s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/"/g, "&quot;");
+  out.innerHTML =
+    '<div class="row noprint"><button id="ca">Collapse steps</button><button id="ea">Expand all</button><button id="rvb">Reveal step by step</button><button id="cp">Copy answer</button><button id="pr">Print / Save PDF</button><button id="wd">Download Word</button><input id="nm" type="text" placeholder="Name for printing" value="' +
+    esc(NAME) +
+    '"></div>' +
+    (() => {
+      try {
+        return solve(A);
+      } catch (e) {
+        return (
+          '<div class="card err">These numbers are too large to keep exact. Try smaller entries' +
+          (N >= 6
+            ? " (for a " + N + "×" + N + " matrix, single-digit entries work best)"
+            : "") +
+          ".</div>"
+        );
+      }
+    })();
+  initViz(out);
+  setupReveal(out);
+  addCheck(out);
+  addHist(A);
+  const ds = () => [...out.querySelectorAll("details")];
+  ca.onclick = () => ds().forEach((d, i) => (d.open = i === 0));
+  ea.onclick = () => ds().forEach((d) => (d.open = true));
+  pr.onclick = () => window.print();
+  wd.onclick = () => exportWord(out);
+  cp.onclick = copyAns;
+  nm.oninput = () => {
+    NAME = nm.value;
+    sn.textContent = NAME;
+    saveState();
+  };
+  sn.textContent = NAME;
+  const rm = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  setTimeout(
+    () => out.scrollIntoView({ behavior: rm ? "auto" : "smooth", block: "start" }),
+    30,
+  );
+}
+[2, 3, 4, 5].forEach((k) => (document.getElementById("b" + k).onclick = () => resize(k)));
+bc.onchange = () => {
+  if (bc.value) resize(+bc.value);
+  else build(true);
+};
+go.onclick = run;
+cl.onclick = clearAll;
+pt.onclick = () => setPaste(document.getElementById("pp").hidden);
+pu.onclick = usePaste;
+px.onclick = () => setPaste(false);
+pta.onkeydown = (e) => {
+  if (e.key === "Enter" && (e.ctrlKey || e.metaKey)) {
+    e.preventDefault();
+    usePaste();
+  } else if (e.key === "Escape") setPaste(false);
+};
+
+// ==================================================================
+// MENU, PRESENTATION MODE, DARK MODE
+// ==================================================================
+const mmEl = document.getElementById("mm"),
+  mb = document.getElementById("mb");
+const setMenu = (o) => {
+  mmEl.classList.toggle("open", o);
+  mb.setAttribute("aria-expanded", o);
+};
+mb.onclick = (e) => {
+  e.stopPropagation();
+  setMenu(!mmEl.classList.contains("open"));
+};
+mmEl.onclick = (e) => {
+  if (e.target.closest("button")) setMenu(false);
+};
+document.addEventListener("click", (e) => {
+  if (!e.target.closest(".hr")) setMenu(false);
+});
+document.addEventListener("keydown", (e) => {
+  if (e.key === "Escape") setMenu(false);
+});
+pm.onclick = openPractice;
+const setPres = (o) => {
+  document.documentElement.classList.toggle("pres", o);
+  pz.textContent = o ? "Exit presentation mode" : "Presentation mode (bigger)";
+  try {
+    localStorage.setItem("eg-pres", o ? "1" : "0");
+  } catch (e) {}
+};
+pz.onclick = () => setPres(!document.documentElement.classList.contains("pres"));
+try {
+  if (localStorage.getItem("eg-pres") === "1") setPres(true);
+} catch (e) {}
+pb.onclick = () => showView("c");
+const rt = document.documentElement,
+  isDark = () =>
+    rt.dataset.theme
+      ? rt.dataset.theme === "dark"
+      : matchMedia("(prefers-color-scheme: dark)").matches,
+  lab = () => (th.textContent = isDark() ? "☀️ Light" : "🌙 Dark");
+try {
+  const sv = localStorage.getItem("eg-theme");
+  if (sv) rt.dataset.theme = sv;
+} catch (e) {}
+th.onclick = () => {
+  const t = isDark() ? "light" : "dark";
+  rt.dataset.theme = t;
+  try {
+    localStorage.setItem("eg-theme", t);
+  } catch (e) {}
+  lab();
+};
+lab();
+addEventListener("beforeprint", () => {
+  document.querySelectorAll("details").forEach((d) => (d.open = true));
+  sn.textContent = NAME;
+});
+
+// ==================================================================
+// LECTURE / ACTIVITY EXAMPLES AND STARTUP
+// ==================================================================
+const EX = {
+  4: [
+    [2, -12],
+    [1, -5],
+  ],
+  5: [
+    [2, 1, 0],
+    [0, 2, 0],
+    [0, 0, 2],
+  ],
+  6: [
+    [1, 0, 0, 0],
+    [0, 1, 5, -10],
+    [1, 0, 2, 0],
+    [1, 0, 0, 3],
+  ],
+  "7a": [
+    [2, 0, 0],
+    [-1, 1, 0],
+    [5, 3, -3],
+  ],
+  "7b": [
+    [-1, 0, 0, 0, 0],
+    [0, 2, 0, 0, 0],
+    [0, 0, 0, 0, 0],
+    [0, 0, 0, -4, 0],
+    [0, 0, 0, 0, 3],
+  ],
+  a1: [
+    [2, 0],
+    [0, 5],
+  ],
+  a2: [
+    [3, 0, 0],
+    [0, 4, 0],
+    [0, 0, 7],
+  ],
+  a3: [
+    [5, 1],
+    [4, 5],
+  ],
+};
+document.querySelectorAll("[data-ex]").forEach(
+  (b) =>
+    (b.onclick = () => {
+      showView("c");
+      setM(EX[b.dataset.ex]);
+      run();
+    }),
+);
+document.addEventListener("keydown", (e) => {
+  const t = e.target;
+  if (
+    e.key === "Enter" &&
+    PV === "c" &&
+    !(t.closest && t.closest("#grid,#pp,#mm")) &&
+    !/^(BUTTON|SELECT|TEXTAREA|A|SUMMARY)$/.test(t.tagName)
+  )
+    run();
+});
+const EMPTY =
+  '<p class="note" style="text-align:center;margin:22px 0">Enter your matrix above and press <b>Solve step by step</b>. Your solution will appear here.</p>';
+try {
+  const sv = JSON.parse(localStorage.getItem(SK) || "null");
+  if (sv && sv.N >= 2 && sv.N <= MAXN && Array.isArray(sv.v) && sv.v.length === sv.N * sv.N) {
+    NAME = String(sv.name || "");
+    setM([...Array(sv.N)].map((_, i) => sv.v.slice(i * sv.N, i * sv.N + sv.N)));
+    sn.textContent = NAME;
+  } else {
+    N = 2;
+    build();
+  }
+} catch (e) {
+  N = 2;
+  build();
+}
+document.getElementById("out").innerHTML = EMPTY;
+
+</script>
+  </body>
+</html>
