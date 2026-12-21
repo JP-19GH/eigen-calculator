@@ -2,8 +2,7 @@
 
 A free, mobile-friendly eigenvalue and eigenvector calculator that runs in your browser. No installation, no sign-up, no dependencies. It is a single HTML file.
 **[Open the calculator](https://jp-19gh.github.io/eigen-calculator/)**
-<img src="eigen-calculator-qr.png" alt="QR code linking to the calculator" width="200">
-Scan the QR code with your phone to open it.
+<img src="eigen-calculator-qr.png" alt="QR code linking to the calculator" width="200"> Scan the QR code with your phone to open it.
 
 ## Features
 
